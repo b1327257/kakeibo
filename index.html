@@ -725,40 +725,190 @@ details.card summary::-webkit-details-marker {
   white-space: nowrap;
 }
 
-/* Annual Table & Chart */
+/* Annual View (Mobile-first) */
+.kpi-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  background: var(--surface-alt);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+}
+
+.chip-btn {
+  padding: 7px 2px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.chip-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.chart-focus {
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  padding: 8px 11px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-focus-main {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-focus-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-focus-sub.over { color: var(--danger); }
+.chart-focus-sub.ok { color: var(--accent); }
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.legend-line {
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed var(--warn);
+  display: inline-block;
+}
+
 .chart-wrap {
   width: 100%;
-  overflow-x: auto;
-  margin-bottom: 12px;
 }
 
-.table-wrap {
-  width: 100%;
-  overflow-x: auto;
+.month-accordion {
+  border-bottom: 1px solid var(--border);
 }
 
-table.data-table {
-  width: 100%;
-  border-collapse: collapse;
+.month-accordion:last-child {
+  border-bottom: none;
+}
+
+.month-accordion summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.month-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.month-accordion.empty summary {
+  opacity: 0.45;
+}
+
+.m-row-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.m-badge {
+  width: 38px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--text);
+  flex: none;
+}
+
+.m-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.m-bal {
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.m-bal.pos { color: var(--accent); }
+.m-bal.neg { color: var(--danger); }
+
+.m-detail {
+  padding: 4px 0 12px;
+}
+
+.m-var-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.m-var-box {
+  background: var(--surface-alt);
+  border-radius: 8px;
+  padding: 7px 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
-table.data-table th,
-table.data-table td {
-  padding: 7px 6px;
-  border-bottom: 1px solid var(--border);
-  text-align: right;
-  white-space: nowrap;
+.m-var-box strong {
+  font-size: 13px;
 }
 
-table.data-table th:first-child,
-table.data-table td:first-child {
-  text-align: left;
-  position: sticky;
-  left: 0;
-  background: var(--surface);
-  font-weight: 700;
+.m-var-box strong.over {
+  color: var(--danger);
 }
 
 /* Bottom Navigation */
@@ -1100,19 +1250,45 @@ dialog::backdrop {
         <button type="button" id="yearNextBtn" class="icon-btn" aria-label="翌年">›</button>
       </div>
 
-      <div class="card">
-        <div class="card-title">月別収支</div>
-        <div id="annualChart" class="chart-wrap"></div>
-        <div class="table-wrap">
-          <table class="data-table" id="annualSummaryTable"></table>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">年間収入</div>
+          <div id="annIncome" class="kpi-val income">¥0</div>
+          <div id="annIncomeAvg" class="kpi-sub"></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">年間支出</div>
+          <div id="annExpense" class="kpi-val">¥0</div>
+          <div id="annExpenseAvg" class="kpi-sub"></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">年間貯蓄</div>
+          <div id="annSaving" class="kpi-val saving">¥0</div>
+          <div id="annSavingAvg" class="kpi-sub"></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">年間収支</div>
+          <div id="annBalance" class="kpi-val">¥0</div>
+          <div id="annBalanceAvg" class="kpi-sub"></div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">変動費推移</div>
-        <div class="table-wrap">
-          <table class="data-table" id="annualVarTable"></table>
+        <div class="chip-bar" id="annualChartTabs">
+          <button type="button" class="chip-btn active" data-metric="balance">収支</button>
+          <button type="button" class="chip-btn" data-metric="食費">食費</button>
+          <button type="button" class="chip-btn" data-metric="雑費">雑費</button>
+          <button type="button" class="chip-btn" data-metric="交通費">交通費</button>
+          <button type="button" class="chip-btn" data-metric="水道光熱費">光熱費</button>
         </div>
+        <div id="annualFocus" class="chart-focus"></div>
+        <div id="annualLegend" class="chart-legend"></div>
+        <div id="annualChart" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">月別一覧</div>
+        <div id="annualMonthList"></div>
       </div>
     </section>
   </main>
@@ -1353,6 +1529,8 @@ dialog::backdrop {
     histCat: 'ALL',
     histQuery: '',
     annualYear: now.getFullYear(),
+    annualMetric: 'balance',
+    annualFocusMonth: null,
     entries: [],
     advances: [],
     budgets: {},
@@ -1983,6 +2161,14 @@ dialog::backdrop {
   }
 
   // Rendering: Annual tab
+  function fmtMan(n) {
+    if (n >= 10000) {
+      const v = n / 10000;
+      return (Number.isInteger(v) ? v : v.toFixed(1)) + '万';
+    }
+    return n.toLocaleString('ja-JP');
+  }
+
   function renderAnnual() {
     const year = state.annualYear;
     document.getElementById('yearLabel').textContent = `${year}年`;
@@ -1991,6 +2177,7 @@ dialog::backdrop {
     const inc = Array(12).fill(0);
     const exp = Array(12).fill(0);
     const sav = Array(12).fill(0);
+    const hasData = Array(12).fill(false);
     const varCats = ['食費', '雑費', '交通費', '水道光熱費'];
     const varMap = Object.fromEntries(varCats.map(c => [c, Array(12).fill(0)]));
 
@@ -1998,6 +2185,7 @@ dialog::backdrop {
       if (!String(e.date).startsWith(`${year}-`)) continue;
       const mIdx = Number(e.date.slice(5, 7)) - 1;
       if (mIdx < 0 || mIdx > 11) continue;
+      hasData[mIdx] = true;
       const cat = normalizeCategory(e.category);
       const amt = Number(e.amount) || 0;
       const meta = getCategoryMeta(cat);
@@ -2008,36 +2196,160 @@ dialog::backdrop {
     }
 
     const bal = months.map((_, i) => inc[i] - exp[i] - sav[i]);
-    const maxVal = Math.max(100000, ...inc, ...exp.map((v, i) => v + sav[i]));
+    const activeCount = Math.max(1, hasData.filter(Boolean).length);
+    const totInc = inc.reduce((a, b) => a + b, 0);
+    const totExp = exp.reduce((a, b) => a + b, 0);
+    const totSav = sav.reduce((a, b) => a + b, 0);
+    const totBal = totInc - totExp - totSav;
 
-    // SVG Bar chart
-    const svgW = 580, svgH = 150, padL = 10, padB = 22, barAreaH = svgH - padB - 10;
-    const slotW = (svgW - padL * 2) / 12;
-    let bars = '';
+    document.getElementById('annIncome').textContent = fmtYen(totInc);
+    document.getElementById('annIncomeAvg').textContent = `月平均 ${fmtYen(totInc / activeCount)}`;
+    document.getElementById('annExpense').textContent = fmtYen(totExp);
+    document.getElementById('annExpenseAvg').textContent = `月平均 ${fmtYen(totExp / activeCount)}`;
+    document.getElementById('annSaving').textContent = fmtYen(totSav);
+    document.getElementById('annSavingAvg').textContent = `月平均 ${fmtYen(totSav / activeCount)}`;
+    const balEl = document.getElementById('annBalance');
+    balEl.textContent = fmtYen(totBal);
+    balEl.className = 'kpi-val ' + (totBal >= 0 ? 'pos' : 'neg');
+    document.getElementById('annBalanceAvg').textContent = `月平均 ${fmtYen(totBal / activeCount)}`;
+
+    // Default focus month = latest month with data
+    let focusIdx = state.annualFocusMonth !== null ? state.annualFocusMonth - 1 : -1;
+    if (focusIdx < 0 || focusIdx > 11) {
+      for (let i = 11; i >= 0; i--) {
+        if (hasData[i]) { focusIdx = i; break; }
+      }
+      if (focusIdx < 0) focusIdx = now.getMonth();
+      state.annualFocusMonth = focusIdx + 1;
+    }
+
+    const metric = state.annualMetric;
+    document.querySelectorAll('#annualChartTabs .chip-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.metric === metric);
+    });
+
+    // Focus summary bar & legend
+    const focusEl = document.getElementById('annualFocus');
+    const legendEl = document.getElementById('annualLegend');
+    const fm = focusIdx + 1;
+
+    if (metric === 'balance') {
+      const fBal = bal[focusIdx];
+      focusEl.innerHTML = `
+        <span class="chart-focus-main">${fm}月：収支 ${fBal >= 0 ? '+' : ''}${fmtYen(fBal)}</span>
+        <span class="chart-focus-sub">収 ${fmtYen(inc[focusIdx])} / 出 ${fmtYen(exp[focusIdx] + sav[focusIdx])}</span>`;
+      legendEl.innerHTML = `
+        <span class="legend-item"><span class="legend-dot" style="background:var(--income);"></span>収入</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--accent);"></span>支出＋貯蓄</span>`;
+    } else {
+      const val = varMap[metric][focusIdx];
+      const budget = getBudget(metric);
+      const diff = budget - val;
+      const over = budget > 0 && val > budget;
+      const diffTxt = budget > 0 ? (over ? `予算超過 ${fmtYen(-diff)}` : `予算残 ${fmtYen(diff)}`) : '';
+      focusEl.innerHTML = `
+        <span class="chart-focus-main">${fm}月 ${escapeHtml(metric)}：${fmtYen(val)}</span>
+        <span class="chart-focus-sub ${over ? 'over' : 'ok'}">${diffTxt}</span>`;
+      legendEl.innerHTML = `
+        <span class="legend-item"><span class="legend-dot" style="background:var(--accent);"></span>予算内</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--danger);"></span>超過</span>
+        ${budget > 0 ? `<span class="legend-item"><span class="legend-line"></span>予算 ${fmtYen(budget)}</span>` : ''}`;
+    }
+
+    // Mobile-fit SVG chart (no horizontal scroll)
+    const svgW = 360, svgH = 165, padL = 38, padR = 6, padT = 12, padB = 22;
+    const plotW = svgW - padL - padR;
+    const plotH = svgH - padT - padB;
+    const slotW = plotW / 12;
+
+    let maxVal = 10000;
+    let budgetVal = 0;
+    if (metric === 'balance') {
+      maxVal = Math.max(100000, ...inc, ...exp.map((v, i) => v + sav[i]));
+    } else {
+      budgetVal = getBudget(metric);
+      maxVal = Math.max(10000, budgetVal * 1.2, ...varMap[metric]);
+    }
+    // Round maxVal up nicely
+    const step = maxVal > 200000 ? 100000 : (maxVal > 50000 ? 20000 : 10000);
+    maxVal = Math.ceil(maxVal / step) * step;
+
+    let svgBody = '';
+    // Horizontal gridlines (0%, 50%, 100%)
+    for (const ratio of [0, 0.5, 1]) {
+      const y = padT + plotH * (1 - ratio);
+      const v = Math.round(maxVal * ratio);
+      svgBody += `<line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+      svgBody += `<text x="${padL - 4}" y="${y + 3}" text-anchor="end" font-size="9" fill="var(--text-muted)">${fmtMan(v)}</text>`;
+    }
+
+    // Bars & clickable month slots
     for (let i = 0; i < 12; i++) {
       const x = padL + i * slotW;
-      const hInc = Math.round((inc[i] / maxVal) * barAreaH);
-      const hOut = Math.round(((exp[i] + sav[i]) / maxVal) * barAreaH);
-      bars += `<rect x="${x + 4}" y="${10 + barAreaH - hInc}" width="14" height="${hInc}" rx="3" fill="var(--income)" opacity="0.85"/>`;
-      bars += `<rect x="${x + 20}" y="${10 + barAreaH - hOut}" width="14" height="${hOut}" rx="3" fill="var(--accent)" opacity="0.9"/>`;
-      bars += `<text x="${x + 19}" y="${svgH - 5}" text-anchor="middle" font-size="10" fill="var(--text-muted)">${i + 1}月</text>`;
+      const isFocus = i === focusIdx;
+      svgBody += `<g data-ann-month="${i + 1}" style="cursor:pointer;">`;
+      svgBody += `<rect x="${x + 1}" y="${padT}" width="${slotW - 2}" height="${plotH + padB}" rx="4" fill="${isFocus ? 'var(--accent-soft)' : 'transparent'}"/>`;
+
+      if (metric === 'balance') {
+        const bw = Math.max(5, (slotW - 8) / 2);
+        const hInc = Math.round((inc[i] / maxVal) * plotH);
+        const hOut = Math.round(((exp[i] + sav[i]) / maxVal) * plotH);
+        if (hInc > 0) svgBody += `<rect x="${x + 3}" y="${padT + plotH - hInc}" width="${bw}" height="${hInc}" rx="2" fill="var(--income)" opacity="${isFocus ? 1 : 0.78}"/>`;
+        if (hOut > 0) svgBody += `<rect x="${x + 4 + bw}" y="${padT + plotH - hOut}" width="${bw}" height="${hOut}" rx="2" fill="var(--accent)" opacity="${isFocus ? 1 : 0.82}"/>`;
+      } else {
+        const val = varMap[metric][i];
+        const h = Math.round((val / maxVal) * plotH);
+        const over = budgetVal > 0 && val > budgetVal;
+        const fill = over ? 'var(--danger)' : 'var(--accent)';
+        if (h > 0) svgBody += `<rect x="${x + 5}" y="${padT + plotH - h}" width="${slotW - 10}" height="${h}" rx="3" fill="${fill}" opacity="${isFocus ? 1 : 0.8}"/>`;
+      }
+
+      svgBody += `<text x="${x + slotW / 2}" y="${svgH - 6}" text-anchor="middle" font-size="10" font-weight="${isFocus ? '800' : '600'}" fill="${isFocus ? 'var(--accent)' : 'var(--text-muted)'}">${i + 1}</text>`;
+      svgBody += `</g>`;
     }
-    document.getElementById('annualChart').innerHTML = `
-      <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="150" style="min-width:460px; display:block;">
-        ${bars}
-      </svg>`;
 
-    const headRow = `<tr><th>項目</th>${months.map(m => `<th>${m}月</th>`).join('')}<th>計</th></tr>`;
-    const makeRow = (label, arr) => {
-      const total = arr.reduce((a, b) => a + b, 0);
-      return `<tr><td>${label}</td>${arr.map(v => `<td>${v ? v.toLocaleString('ja-JP') : '—'}</td>`).join('')}<td><strong>${total.toLocaleString('ja-JP')}</strong></td></tr>`;
-    };
+    // Budget dashed line on top
+    if (metric !== 'balance' && budgetVal > 0 && budgetVal <= maxVal) {
+      const by = padT + plotH * (1 - budgetVal / maxVal);
+      svgBody += `<line x1="${padL}" y1="${by}" x2="${svgW - padR}" y2="${by}" stroke="var(--warn)" stroke-width="1.6" stroke-dasharray="4 3" pointer-events="none"/>`;
+    }
 
-    document.getElementById('annualSummaryTable').innerHTML =
-      `<thead>${headRow}</thead><tbody>${makeRow('収入', inc)}${makeRow('支出', exp)}${makeRow('貯蓄', sav)}${makeRow('収支', bal)}</tbody>`;
+    document.getElementById('annualChart').innerHTML = `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="display:block;height:auto;">${svgBody}</svg>`;
 
-    document.getElementById('annualVarTable').innerHTML =
-      `<thead>${headRow}</thead><tbody>${varCats.map(c => makeRow(c, varMap[c])).join('')}</tbody>`;
+    // Vertical monthly accordion list
+    let listHtml = '';
+    for (let i = 0; i < 12; i++) {
+      const m = i + 1;
+      const b = bal[i];
+      const emptyCls = hasData[i] ? '' : ' empty';
+      const balCls = !hasData[i] ? '' : (b >= 0 ? ' pos' : ' neg');
+      const varBoxes = varCats.map(c => {
+        const v = varMap[c][i];
+        const bud = getBudget(c);
+        const over = bud > 0 && v > bud;
+        return `<div class="m-var-box"><span>${escapeHtml(c)}</span><strong class="${over ? 'over' : ''}">${fmtYen(v)}</strong></div>`;
+      }).join('');
+
+      listHtml += `
+        <details class="month-accordion${emptyCls}">
+          <summary>
+            <div class="m-row-left">
+              <span class="m-badge">${m}月</span>
+              <div class="m-metrics">
+                <span>収 ${fmtYen(inc[i])}</span>
+                <span>支 ${fmtYen(exp[i])}</span>
+                <span>貯 ${fmtYen(sav[i])}</span>
+              </div>
+            </div>
+            <span class="m-bal${balCls}">${hasData[i] ? (b >= 0 ? '+' : '') + fmtYen(b) : '—'}</span>
+          </summary>
+          <div class="m-detail">
+            <div class="m-var-grid">${varBoxes}</div>
+            <button type="button" class="btn-secondary" data-jump-month="${m}" style="width:100%;">${year}年${m}月の詳細を見る</button>
+          </div>
+        </details>`;
+    }
+    document.getElementById('annualMonthList').innerHTML = listHtml;
   }
 
   function renderCurrentTab() {
@@ -2338,8 +2650,30 @@ dialog::backdrop {
     document.getElementById('dashNextBtn').addEventListener('click', () => shiftMonth('dashYear', 'dashMonth', 1));
     document.getElementById('histPrevBtn').addEventListener('click', () => shiftMonth('histYear', 'histMonth', -1));
     document.getElementById('histNextBtn').addEventListener('click', () => shiftMonth('histYear', 'histMonth', 1));
-    document.getElementById('yearPrevBtn').addEventListener('click', () => { state.annualYear--; renderAnnual(); });
-    document.getElementById('yearNextBtn').addEventListener('click', () => { state.annualYear++; renderAnnual(); });
+    document.getElementById('yearPrevBtn').addEventListener('click', () => { state.annualYear--; state.annualFocusMonth = null; renderAnnual(); });
+    document.getElementById('yearNextBtn').addEventListener('click', () => { state.annualYear++; state.annualFocusMonth = null; renderAnnual(); });
+
+    document.getElementById('annualChartTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      state.annualMetric = btn.dataset.metric;
+      renderAnnual();
+    });
+
+    document.getElementById('annualChart').addEventListener('click', e => {
+      const g = e.target.closest('[data-ann-month]');
+      if (!g) return;
+      state.annualFocusMonth = Number(g.dataset.annMonth);
+      renderAnnual();
+    });
+
+    document.getElementById('annualMonthList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-jump-month]');
+      if (!btn) return;
+      state.dashYear = state.annualYear;
+      state.dashMonth = Number(btn.dataset.jumpMonth);
+      switchTab('dashboard');
+    });
 
     // Quick repay from dashboard
     document.getElementById('quickRepayBtn').addEventListener('click', () => {
