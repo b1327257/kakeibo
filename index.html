@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -79,10 +79,17 @@ button, input, select, textarea {
   color: inherit;
 }
 
+html, body {
+  touch-action: manipulation;
+}
+
 button {
   cursor: pointer;
   border: none;
   background: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .app-shell {
@@ -886,6 +893,19 @@ dialog::backdrop {
   align-items: center;
 }
 
+.transfer-edit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.2fr) 32px;
+  gap: 6px;
+  align-items: center;
+}
+
+.transfer-edit-row .input {
+  height: 36px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
 .file-btn {
   display: inline-flex;
   align-items: center;
@@ -989,6 +1009,11 @@ dialog::backdrop {
         </div>
 
         <button type="button" id="submitBtn" class="btn-primary">登録</button>
+      </div>
+
+      <div class="card" id="recentCard">
+        <div class="card-title">直近の記録</div>
+        <div id="recentList" class="history-list"></div>
       </div>
     </section>
 
@@ -1196,6 +1221,15 @@ dialog::backdrop {
     </details>
 
     <details>
+      <summary style="font-weight:700; cursor:pointer; margin-bottom:8px;">口座別の振替設定</summary>
+      <div id="transferEditor" class="stack"></div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button type="button" id="addTransferBtn" class="btn-secondary">＋ 口座を追加</button>
+        <button type="button" id="saveTransferBtn" class="btn-primary" style="flex:1;">振替設定を保存</button>
+      </div>
+    </details>
+
+    <details>
       <summary style="font-weight:700; cursor:pointer; margin-bottom:8px;">スプレッドシートCSV取り込み</summary>
       <div class="btn-row">
         <label class="file-btn">
@@ -1250,6 +1284,7 @@ dialog::backdrop {
     entries: 'kakeibo_v3_entries',
     advances: 'kakeibo_v3_advances',
     budgets: 'kakeibo_v3_budgets',
+    transfers: 'kakeibo_v3_transfers',
     fb: 'kakeibo_v3_firebase'
   };
 
@@ -1321,6 +1356,8 @@ dialog::backdrop {
     entries: [],
     advances: [],
     budgets: {},
+    transfers: [],
+    lastSyncAt: 0,
     fb: null,
     auth: { idToken: null, refreshToken: null, expiresAt: 0 },
     syncState: 'local',
@@ -1515,6 +1552,30 @@ dialog::backdrop {
     };
   }
 
+  async function fbGetDoc(colName, id) {
+    const token = await fbEnsureToken();
+    const res = await fetch(`${fbBaseUrl()}/${colName}/${encodeURIComponent(id)}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) return null;
+    return fromFirestoreDoc(await res.json());
+  }
+
+  async function syncMasterToCloud() {
+    if (!state.fb) return;
+    try {
+      await fbPutDoc('settings', 'master', {
+        budgetsJson: JSON.stringify(state.budgets || {}),
+        transfersJson: JSON.stringify(state.transfers || DEFAULT_TRANSFERS),
+        updatedAt: new Date().toISOString()
+      });
+      setSyncUI('cloud', '同期済');
+    } catch (e) {
+      setSyncUI('error', '未同期');
+    }
+  }
+
   async function fbListCollection(colName) {
     const token = await fbEnsureToken();
     const items = [];
@@ -1571,10 +1632,26 @@ dialog::backdrop {
     setSyncUI('syncing', '同期中');
     try {
       await fbEnsureToken();
-      const [rawEntries, rawAdvances] = await Promise.all([
+      const [rawEntries, rawAdvances, masterDoc] = await Promise.all([
         fbListCollection('entries'),
-        fbListCollection('advances')
+        fbListCollection('advances'),
+        fbGetDoc('settings', 'master')
       ]);
+      if (masterDoc) {
+        try {
+          if (masterDoc.budgetsJson) {
+            state.budgets = JSON.parse(masterDoc.budgetsJson);
+            saveLS(STORAGE_KEYS.budgets, state.budgets);
+          }
+          if (masterDoc.transfersJson) {
+            const parsedT = JSON.parse(masterDoc.transfersJson);
+            if (Array.isArray(parsedT)) {
+              state.transfers = parsedT;
+              saveLS(STORAGE_KEYS.transfers, state.transfers);
+            }
+          }
+        } catch (_) {}
+      }
 
       const processedEntries = [];
       for (const raw of rawEntries) {
@@ -1630,6 +1707,7 @@ dialog::backdrop {
       state.advances = processedAdvances;
       saveLS(STORAGE_KEYS.entries, state.entries);
       saveLS(STORAGE_KEYS.advances, state.advances);
+      state.lastSyncAt = Date.now();
       setSyncUI('cloud', '同期済');
       renderCurrentTab();
       if (!silent) showToast('同期しました');
@@ -1695,12 +1773,63 @@ dialog::backdrop {
     ).join('');
   }
 
+  function renderRecentList() {
+    const el = document.getElementById('recentList');
+    if (!el) return;
+    if (state.inputMode === 'expense') {
+      const items = state.entries
+        .slice()
+        .sort((a, b) => (b.createdAt || b.date).localeCompare(a.createdAt || a.date))
+        .slice(0, 3);
+      if (items.length === 0) {
+        el.innerHTML = '<div class="empty-state" style="padding:14px 8px;">まだ記録がありません</div>';
+        return;
+      }
+      el.innerHTML = items.map(e => {
+        const meta = getCategoryMeta(e.category);
+        const colorClass = meta.kind === 'income' ? 'income' : (meta.kind === 'saving' ? 'saving' : '');
+        return `
+          <button type="button" class="history-item" data-edit-kind="entries" data-edit-id="${escapeHtml(e.id)}">
+            <div class="history-left">
+              <div class="history-top">
+                <span>${escapeHtml(e.date.slice(5).replace('-', '/'))}</span>
+                <span class="badge">${escapeHtml(e.category)}</span>
+              </div>
+              <div class="history-sub">${escapeHtml(e.memo || '—')}</div>
+            </div>
+            <div class="history-amt ${colorClass}">${fmtYen(e.amount)}</div>
+          </button>`;
+      }).join('');
+    } else {
+      const items = state.advances
+        .slice()
+        .sort((a, b) => (b.createdAt || b.date).localeCompare(a.createdAt || a.date))
+        .slice(0, 3);
+      if (items.length === 0) {
+        el.innerHTML = '<div class="empty-state" style="padding:14px 8px;">まだ立て替え記録がありません</div>';
+        return;
+      }
+      el.innerHTML = items.map(a => `
+        <button type="button" class="history-item" data-edit-kind="advances" data-edit-id="${escapeHtml(a.id)}">
+          <div class="history-left">
+            <div class="history-top">
+              <span>${escapeHtml(a.date.slice(5).replace('-', '/'))}</span>
+              <span class="badge ${a.type === 'advance' ? 'adv' : 'rep'}">${a.type === 'advance' ? '立て替えた' : '返した'}</span>
+            </div>
+            <div class="history-sub">${escapeHtml(a.memo || '—')}</div>
+          </div>
+          <div class="history-amt">${a.type === 'advance' ? '+' : '-'}${fmtYen(a.amount)}</div>
+        </button>`).join('');
+    }
+  }
+
   function renderInputTab() {
     const isExp = state.inputMode === 'expense';
     document.getElementById('expenseFields').style.display = isExp ? '' : 'none';
     document.getElementById('advanceFields').style.display = isExp ? 'none' : '';
     document.getElementById('withAdvanceRow').style.display = isExp && state.catGroup !== 'income' ? '' : 'none';
     renderCatButtons();
+    renderRecentList();
   }
 
   // Rendering: Dashboard tab
@@ -1774,9 +1903,10 @@ dialog::backdrop {
     document.getElementById('budgetList').innerHTML = html;
 
     // Transfers
-    const tTotal = DEFAULT_TRANSFERS.reduce((s, t) => s + t.amount, 0);
+    const transfers = state.transfers.length ? state.transfers : DEFAULT_TRANSFERS;
+    const tTotal = transfers.reduce((s, t) => s + (Number(t.amount) || 0), 0);
     document.getElementById('transferTotalLabel').textContent = fmtYen(tTotal);
-    document.getElementById('transferGrid').innerHTML = DEFAULT_TRANSFERS.map(t => `
+    document.getElementById('transferGrid').innerHTML = transfers.map(t => `
       <div class="transfer-box">
         <div class="transfer-bank">${escapeHtml(t.bank)}</div>
         <div class="transfer-amt">${fmtYen(t.amount)}</div>
@@ -2061,7 +2191,8 @@ dialog::backdrop {
       exportedAt: new Date().toISOString(),
       entries: state.entries,
       advances: state.advances,
-      budgets: state.budgets
+      budgets: state.budgets,
+      transfers: state.transfers
     };
     const stamp = todayStr().replace(/-/g, '');
     const filename = `kakeibo_backup_${stamp}.json`;
@@ -2095,6 +2226,18 @@ dialog::backdrop {
       <div class="master-row">
         <span style="font-size:13px;font-weight:600;">${escapeHtml(c.name)}</span>
         <input type="number" class="input" data-budget-cat="${escapeHtml(c.name)}" value="${getBudget(c.name)}" inputmode="numeric">
+      </div>`).join('');
+  }
+
+  function renderTransferEditor() {
+    const wrap = document.getElementById('transferEditor');
+    const list = state.transfers.length ? state.transfers : DEFAULT_TRANSFERS.map(t => ({ ...t }));
+    wrap.innerHTML = list.map((t, i) => `
+      <div class="transfer-edit-row" data-t-idx="${i}">
+        <input type="text" class="input" data-t-field="bank" value="${escapeHtml(t.bank)}" placeholder="口座名">
+        <input type="number" class="input" data-t-field="amount" value="${Number(t.amount) || 0}" placeholder="金額" inputmode="numeric">
+        <input type="text" class="input" data-t-field="detail" value="${escapeHtml(t.detail || '')}" placeholder="内訳">
+        <button type="button" class="icon-btn" data-t-del="${i}" aria-label="削除" style="width:32px;height:32px;font-size:13px;">✕</button>
       </div>`).join('');
   }
 
@@ -2258,6 +2401,12 @@ dialog::backdrop {
       openEditDialog(btn.dataset.editKind, btn.dataset.editId);
     });
 
+    document.getElementById('recentList').addEventListener('click', e => {
+      const btn = e.target.closest('.history-item');
+      if (!btn) return;
+      openEditDialog(btn.dataset.editKind, btn.dataset.editId);
+    });
+
     // Edit save & delete
     document.getElementById('editSaveBtn').addEventListener('click', async () => {
       const id = document.getElementById('editId').value;
@@ -2326,6 +2475,7 @@ dialog::backdrop {
         document.getElementById('fbPassword').value = state.fb.password || '';
       }
       renderBudgetEditor();
+      renderTransferEditor();
       document.getElementById('settingsDialog').showModal();
     });
 
@@ -2364,13 +2514,51 @@ dialog::backdrop {
       showToast('クラウド連携を解除しました');
     });
 
-    document.getElementById('saveBudgetBtn').addEventListener('click', () => {
+    document.getElementById('saveBudgetBtn').addEventListener('click', async () => {
       document.querySelectorAll('#budgetEditor input[data-budget-cat]').forEach(inp => {
         state.budgets[inp.dataset.budgetCat] = Number(inp.value) || 0;
       });
       saveLS(STORAGE_KEYS.budgets, state.budgets);
       renderCurrentTab();
+      await syncMasterToCloud();
       showToast('予算を保存しました');
+    });
+
+    document.getElementById('transferEditor').addEventListener('click', e => {
+      const delBtn = e.target.closest('[data-t-del]');
+      if (!delBtn) return;
+      delBtn.closest('.transfer-edit-row').remove();
+    });
+
+    document.getElementById('addTransferBtn').addEventListener('click', () => {
+      const wrap = document.getElementById('transferEditor');
+      const div = document.createElement('div');
+      div.className = 'transfer-edit-row';
+      div.innerHTML = `
+        <input type="text" class="input" data-t-field="bank" value="" placeholder="口座名">
+        <input type="number" class="input" data-t-field="amount" value="0" placeholder="金額" inputmode="numeric">
+        <input type="text" class="input" data-t-field="detail" value="" placeholder="内訳">
+        <button type="button" class="icon-btn" data-t-del="new" aria-label="削除" style="width:32px;height:32px;font-size:13px;">✕</button>`;
+      wrap.appendChild(div);
+    });
+
+    document.getElementById('saveTransferBtn').addEventListener('click', async () => {
+      const rows = Array.from(document.querySelectorAll('#transferEditor .transfer-edit-row'));
+      state.transfers = rows.map(r => ({
+        bank: r.querySelector('[data-t-field="bank"]').value.trim(),
+        amount: Number(r.querySelector('[data-t-field="amount"]').value) || 0,
+        detail: r.querySelector('[data-t-field="detail"]').value.trim()
+      })).filter(t => t.bank);
+      saveLS(STORAGE_KEYS.transfers, state.transfers);
+      renderCurrentTab();
+      await syncMasterToCloud();
+      showToast('振替設定を保存しました');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.fb && Date.now() - state.lastSyncAt > 5000) {
+        syncAllFromCloud(true);
+      }
     });
 
     document.getElementById('importEntriesCsv').addEventListener('change', async e => {
@@ -2395,9 +2583,11 @@ dialog::backdrop {
         if (Array.isArray(data.entries)) state.entries = data.entries;
         if (Array.isArray(data.advances)) state.advances = data.advances;
         if (data.budgets && typeof data.budgets === 'object') state.budgets = data.budgets;
+        if (Array.isArray(data.transfers)) state.transfers = data.transfers;
         saveLS(STORAGE_KEYS.entries, state.entries);
         saveLS(STORAGE_KEYS.advances, state.advances);
         saveLS(STORAGE_KEYS.budgets, state.budgets);
+        saveLS(STORAGE_KEYS.transfers, state.transfers);
         renderCurrentTab();
         showToast('バックアップを復元しました');
       } catch (err) {
@@ -2428,6 +2618,7 @@ dialog::backdrop {
     state.entries = loadLS(STORAGE_KEYS.entries, []);
     state.advances = loadLS(STORAGE_KEYS.advances, []);
     state.budgets = loadLS(STORAGE_KEYS.budgets, {});
+    state.transfers = loadLS(STORAGE_KEYS.transfers, DEFAULT_TRANSFERS.map(t => ({ ...t })));
     state.fb = loadLS(STORAGE_KEYS.fb, null);
 
     document.getElementById('dateInput').value = todayStr();
