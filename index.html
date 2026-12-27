@@ -1433,7 +1433,9 @@ dialog::backdrop {
       })
     });
     if (!res.ok) {
-      throw new Error('認証に失敗しました');
+      let detail = '';
+      try { const err = await res.json(); detail = err.error && err.error.message ? ': ' + err.error.message : ''; } catch (_) {}
+      throw new Error('認証失敗(' + res.status + ')' + detail);
     }
     const data = await res.json();
     state.auth.idToken = data.idToken;
@@ -1518,9 +1520,13 @@ dialog::backdrop {
     const items = [];
     let pageToken = '';
     while (true) {
-      const url = `${fbBaseUrl()}/${colName}?pageSize=500${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
+      const url = `${fbBaseUrl()}/${colName}?pageSize=300${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-      if (!res.ok) throw new Error('同期エラー');
+      if (!res.ok) {
+        let detail = '';
+        try { const err = await res.json(); detail = err.error && err.error.message ? ': ' + err.error.message : ''; } catch (_) {}
+        throw new Error('読込失敗(' + res.status + ')' + detail);
+      }
       const data = await res.json();
       if (Array.isArray(data.documents)) {
         for (const doc of data.documents) items.push(fromFirestoreDoc(doc));
@@ -1564,6 +1570,7 @@ dialog::backdrop {
     }
     setSyncUI('syncing', '同期中');
     try {
+      await fbEnsureToken();
       const [rawEntries, rawAdvances] = await Promise.all([
         fbListCollection('entries'),
         fbListCollection('advances')
@@ -1628,7 +1635,7 @@ dialog::backdrop {
       if (!silent) showToast('同期しました');
     } catch (e) {
       setSyncUI('error', '同期失敗');
-      if (!silent) showToast('クラウド同期に失敗しました');
+      showToast(e && e.message ? e.message : 'クラウド同期に失敗しました');
     }
   }
 
@@ -2331,8 +2338,8 @@ dialog::backdrop {
     });
 
     document.getElementById('fbConnectBtn').addEventListener('click', async () => {
-      const projectId = document.getElementById('fbProjectId').value.trim();
-      const apiKey = document.getElementById('fbApiKey').value.trim();
+      const projectId = document.getElementById('fbProjectId').value.trim().replace(/^["']|["',]+$/g, '');
+      const apiKey = document.getElementById('fbApiKey').value.trim().replace(/^["']|["',]+$/g, '');
       const email = document.getElementById('fbEmail').value.trim();
       const password = document.getElementById('fbPassword').value;
       if (!projectId || !apiKey || !email || !password) {
@@ -2415,6 +2422,9 @@ dialog::backdrop {
   }
 
   function init() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+    }
     state.entries = loadLS(STORAGE_KEYS.entries, []);
     state.advances = loadLS(STORAGE_KEYS.advances, []);
     state.budgets = loadLS(STORAGE_KEYS.budgets, {});
