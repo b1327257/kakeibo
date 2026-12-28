@@ -1335,6 +1335,49 @@ dialog::backdrop {
   justify-content: space-between;
   gap: 10px;
 }
+.asset-hero-top > div {
+  min-width: 0;
+  flex: 1;
+}
+.ai-thumbs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ai-thumb-item {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  flex: none;
+  background: var(--surface-alt);
+}
+.ai-thumb-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ai-thumb-del {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  border: none;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
 .asset-total-val {
   font-size: 28px;
   font-weight: 800;
@@ -1713,7 +1756,7 @@ dialog::backdrop {
             <div id="assetTotalVal" class="asset-total-val">¥0</div>
             <div id="assetDiffRow" class="asset-diff-row"></div>
           </div>
-          <button type="button" id="addAssetSnapBtn" class="btn-primary" style="width:auto;padding:9px 14px;font-size:13px;">＋ 残高を記録</button>
+          <button type="button" id="addAssetSnapBtn" class="btn-primary" style="width:auto;padding:9px 14px;font-size:13px;white-space:nowrap;flex-shrink:0;">＋ 残高を記録</button>
         </div>
         <div class="asset-alloc-bar">
           <div id="assetCashBar" class="asset-alloc-cash" style="width:50%;"></div>
@@ -1866,7 +1909,7 @@ dialog::backdrop {
       <summary style="font-weight:700; cursor:pointer; margin-bottom:8px;">✨ AI設定（Gemini API）</summary>
       <div class="stack">
         <div class="field">
-          <label for="aiApiKey">Gemini API Key（レシピ帖・勉強ログと共通）</label>
+          <label for="aiApiKey">Gemini API Key</label>
           <input id="aiApiKey" class="input" type="password" placeholder="AIza..." autocomplete="off">
         </div>
         <div class="field">
@@ -1874,9 +1917,9 @@ dialog::backdrop {
           <input id="aiModel" class="input" type="text" placeholder="gemini-3.5-flash" autocomplete="off">
         </div>
         <div class="ai-chips" id="aiModelChips">
+          <button type="button" class="ai-chip" data-ai-model="gemini-3.5-flash-lite">gemini-3.5-flash-lite（軽量）</button>
           <button type="button" class="ai-chip" data-ai-model="gemini-3.5-flash">gemini-3.5-flash（標準）</button>
           <button type="button" class="ai-chip" data-ai-model="gemini-3.8-flash">gemini-3.8-flash（高精度）</button>
-          <button type="button" class="ai-chip" data-ai-model="gemini-3.5-flash-lite">gemini-3.5-flash-lite（軽量）</button>
         </div>
         <div id="aiCfgStatus" class="ai-status" style="display:none;"></div>
         <div class="btn-row">
@@ -1958,12 +2001,12 @@ dialog::backdrop {
       <div id="assetAiPanel" style="display:none;margin-top:10px;" class="stack">
         <div class="row-between" style="gap:8px;flex-wrap:wrap;">
           <label class="file-btn" style="flex:1;justify-content:center;">
-            📷 スクショを選ぶ（複数可）
+            📷 スクショを追加（複数可）
             <input type="file" id="assetAiFiles" accept="image/*" multiple>
           </label>
-          <button type="button" id="assetAiClearFiles" class="btn-secondary" style="display:none;padding:6px 10px;font-size:12px;">クリア</button>
+          <button type="button" id="assetAiClearFiles" class="btn-secondary" style="display:none;padding:6px 10px;font-size:12px;white-space:nowrap;">すべて外す</button>
         </div>
-        <div id="assetAiThumbs" style="display:none;gap:6px;flex-wrap:wrap;"></div>
+        <div id="assetAiThumbs" class="ai-thumbs" style="display:none;"></div>
         <textarea id="assetAiText" class="input" rows="2" placeholder="テキスト貼り付けもOK（例: ソニー銀行 120万、楽天NISA 85万円）"></textarea>
         <button type="button" id="assetAiRunBtn" class="btn-primary">✨ 残高を読み取って反映</button>
         <div id="assetAiStatus" class="ai-status" style="display:none;"></div>
@@ -2032,13 +2075,15 @@ dialog::backdrop {
     <button type="button" class="icon-btn" data-close="aiReceiptDialog" aria-label="閉じる">✕</button>
   </div>
   <div class="dialog-body stack">
-    <div class="ai-photo-row">
-      <img id="aiRcptPrev" class="ai-thumb" alt="" style="display:none;">
-      <label class="file-btn">
-        📷 写真・スクショを選ぶ
-        <input type="file" id="aiRcptFile" accept="image/*">
-      </label>
-      <button type="button" id="aiRcptPhotoDel" class="btn-danger" style="display:none;padding:6px 10px;font-size:12px;">外す</button>
+    <div class="stack" style="gap:8px;">
+      <div class="ai-photo-row">
+        <label class="file-btn" style="flex:1;justify-content:center;">
+          📷 写真・スクショを追加（複数可）
+          <input type="file" id="aiRcptFile" accept="image/*" multiple>
+        </label>
+        <button type="button" id="aiRcptPhotoDel" class="btn-danger" style="display:none;padding:6px 10px;font-size:12px;white-space:nowrap;">すべて外す</button>
+      </div>
+      <div id="aiRcptThumbs" class="ai-thumbs" style="display:none;"></div>
     </div>
     <div class="field">
       <label for="aiRcptText">または明細テキスト・メモを貼り付け（任意）</label>
@@ -4197,14 +4242,29 @@ dialog::backdrop {
   });
 
   // ---- Feature #8: AI Receipt / Statement Auto-Input ----
-  let aiRcptImg = null;
+  let aiRcptImgs = [];
+  function renderAiRcptThumbs() {
+    const wrap = document.getElementById('aiRcptThumbs');
+    const delBtn = document.getElementById('aiRcptPhotoDel');
+    if (!aiRcptImgs.length) {
+      wrap.innerHTML = '';
+      wrap.style.display = 'none';
+      delBtn.style.display = 'none';
+      return;
+    }
+    wrap.innerHTML = aiRcptImgs.map((im, i) => `
+      <div class="ai-thumb-item">
+        <img src="${im.previewUrl}" alt="添付画像${i + 1}">
+        <button type="button" class="ai-thumb-del" data-rcpt-del="${i}" aria-label="この画像を削除">✕</button>
+      </div>
+    `).join('');
+    wrap.style.display = 'flex';
+    delBtn.style.display = '';
+  }
   function resetAiRcptPhoto() {
-    aiRcptImg = null;
-    const prev = document.getElementById('aiRcptPrev');
-    prev.style.display = 'none';
-    prev.src = '';
-    document.getElementById('aiRcptPhotoDel').style.display = 'none';
+    aiRcptImgs = [];
     document.getElementById('aiRcptFile').value = '';
+    renderAiRcptThumbs();
   }
 
   document.getElementById('aiReceiptBtn').addEventListener('click', () => {
@@ -4218,15 +4278,25 @@ dialog::backdrop {
   });
 
   document.getElementById('aiRcptPhotoDel').addEventListener('click', resetAiRcptPhoto);
+  document.getElementById('aiRcptThumbs').addEventListener('click', e => {
+    const b = e.target.closest('[data-rcpt-del]');
+    if (!b) return;
+    aiRcptImgs.splice(Number(b.dataset.rcptDel), 1);
+    renderAiRcptThumbs();
+  });
   document.getElementById('aiRcptFile').addEventListener('change', async e => {
-    const f = e.target.files[0];
-    if (!f) return;
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    const remain = Math.max(0, 8 - aiRcptImgs.length);
+    if (!remain) return showToast('画像は最大8枚まで添付できます');
+    const targets = files.slice(0, remain);
     try {
-      aiRcptImg = await resizeImageToBase64(f, 1280);
-      const prev = document.getElementById('aiRcptPrev');
-      prev.src = aiRcptImg.previewUrl;
-      prev.style.display = '';
-      document.getElementById('aiRcptPhotoDel').style.display = '';
+      for (const f of targets) {
+        aiRcptImgs.push(await resizeImageToBase64(f, 1280));
+      }
+      renderAiRcptThumbs();
+      if (files.length > remain) showToast('上限8枚までの画像を追加しました');
     } catch (err) {
       showToast(err.message || '画像を読み込めませんでした');
     }
@@ -4234,7 +4304,7 @@ dialog::backdrop {
 
   document.getElementById('aiRcptRunBtn').addEventListener('click', async () => {
     const txt = document.getElementById('aiRcptText').value.trim();
-    if (!aiRcptImg && !txt) {
+    if (!aiRcptImgs.length && !txt) {
       const st = document.getElementById('aiRcptStatus');
       st.style.display = '';
       st.className = 'ai-status err';
@@ -4247,7 +4317,9 @@ dialog::backdrop {
     const saveBtn = document.getElementById('aiRcptSaveBtn');
     st.style.display = '';
     st.className = 'ai-status loading';
-    st.textContent = '✨ レシート・明細を解析しています...';
+    st.textContent = aiRcptImgs.length > 1
+      ? `✨ ${aiRcptImgs.length}枚のレシート・明細を解析しています...`
+      : '✨ レシート・明細を解析しています...';
     resWrap.innerHTML = '';
     saveBtn.style.display = 'none';
     runBtn.disabled = true;
@@ -4255,10 +4327,11 @@ dialog::backdrop {
     try {
       const catNames = DEFAULT_CATEGORIES.map(c => c.name).join(' / ');
       const prompt = [
-        `あなたは日本の家計簿入力アシスタントです。画像またはテキストから家計簿の記録を抽出してください。`,
+        `あなたは日本の家計簿入力アシスタントです。添付されたすべての画像またはテキストから家計簿の記録を抽出してください。`,
         `今日の日付は ${todayStr()} です。日付が読み取れない場合は今日の日付を使ってください。`,
         `【使用できる費目（必ずこの中から選択）】${catNames}`,
         `【ルール】`,
+        `・複数枚のレシートやスクショがある場合は、すべての画像から漏れなく抽出して items に並べる。`,
         `・1枚のスーパー等のレシートでも、食品と日用品が明確に分かれる場合は「食費」と「雑費」に分けてもOK（分けるのが難しければ合計1件でOK）。`,
         `・クレカ明細や複数行メモの場合は、1取引ずつ items に並べる。`,
         `・返金やキャッシュバック等のマイナスは amount を負の整数にする。`,
@@ -4270,10 +4343,9 @@ dialog::backdrop {
 
       const raw = await callGemini({
         prompt,
-        imageBase64: aiRcptImg ? aiRcptImg.base64 : null,
-        imageMime: aiRcptImg ? aiRcptImg.mime : null,
+        images: aiRcptImgs,
         jsonMode: true,
-        maxOutputTokens: 2500,
+        maxOutputTokens: 3000,
         temperature: 0.2
       });
       const data = parseAiJson(raw);
@@ -4823,13 +4895,28 @@ dialog::backdrop {
   }
 
   let assetAiImgs = [];
+  function renderAssetAiThumbs() {
+    const thumbs = document.getElementById('assetAiThumbs');
+    const clearBtn = document.getElementById('assetAiClearFiles');
+    if (!assetAiImgs.length) {
+      thumbs.innerHTML = '';
+      thumbs.style.display = 'none';
+      clearBtn.style.display = 'none';
+      return;
+    }
+    thumbs.innerHTML = assetAiImgs.map((im, i) => `
+      <div class="ai-thumb-item">
+        <img src="${im.previewUrl}" alt="スクショ${i + 1}">
+        <button type="button" class="ai-thumb-del" data-asset-img-del="${i}" aria-label="この画像を削除">✕</button>
+      </div>
+    `).join('');
+    thumbs.style.display = 'flex';
+    clearBtn.style.display = '';
+  }
   function resetAssetAiFiles() {
     assetAiImgs = [];
-    const thumbs = document.getElementById('assetAiThumbs');
-    thumbs.innerHTML = '';
-    thumbs.style.display = 'none';
-    document.getElementById('assetAiClearFiles').style.display = 'none';
     document.getElementById('assetAiFiles').value = '';
+    renderAssetAiThumbs();
   }
   function resetAssetAiPanel() {
     resetAssetAiFiles();
@@ -4843,24 +4930,30 @@ dialog::backdrop {
     p.style.display = p.style.display === 'none' ? '' : 'none';
   });
   document.getElementById('assetAiClearFiles').addEventListener('click', resetAssetAiFiles);
+  document.getElementById('assetAiThumbs').addEventListener('click', e => {
+    const b = e.target.closest('[data-asset-img-del]');
+    if (!b) return;
+    assetAiImgs.splice(Number(b.dataset.assetImgDel), 1);
+    renderAssetAiThumbs();
+  });
   document.getElementById('assetAiFiles').addEventListener('change', async e => {
-    const files = Array.from(e.target.files || []).slice(0, 6);
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
     if (!files.length) return;
+    const remain = Math.max(0, 8 - assetAiImgs.length);
+    if (!remain) return showToast('画像は最大8枚まで添付できます');
+    const targets = files.slice(0, remain);
     const st = document.getElementById('assetAiStatus');
     st.style.display = '';
     st.className = 'ai-status loading';
-    st.textContent = `画像を準備中... (${files.length}枚)`;
+    st.textContent = `画像を準備中... (${targets.length}枚)`;
     try {
-      const converted = [];
-      for (const f of files) {
-        converted.push(await resizeImageToBase64(f, 1280));
+      for (const f of targets) {
+        assetAiImgs.push(await resizeImageToBase64(f, 1280));
       }
-      assetAiImgs = converted;
-      const thumbs = document.getElementById('assetAiThumbs');
-      thumbs.innerHTML = assetAiImgs.map(im => `<img src="${im.previewUrl}" alt="スクショ" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">`).join('');
-      thumbs.style.display = 'flex';
-      document.getElementById('assetAiClearFiles').style.display = '';
+      renderAssetAiThumbs();
       st.style.display = 'none';
+      if (files.length > remain) showToast('上限8枚までの画像を追加しました');
     } catch (err) {
       st.className = 'ai-status err';
       st.textContent = err.message || '画像を読み込めませんでした';
