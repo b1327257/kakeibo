@@ -1731,6 +1731,8 @@ dialog::backdrop {
         </div>
       </div>
 
+      <button type="button" id="aiAssetReviewBtn" class="ai-btn full">✨ AI資産分析・バランス診断</button>
+
       <div class="card">
         <div class="asset-ctrl-row">
           <div class="asset-seg" id="assetMetricSeg">
@@ -1949,6 +1951,22 @@ dialog::backdrop {
       <div class="field">
         <label for="assetMemo">メモ（任意）</label>
         <input id="assetMemo" class="input" type="text" placeholder="例: ボーナス後">
+      </div>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--surface-2);">
+      <button type="button" id="assetAiToggleBtn" class="ai-btn full" style="margin-bottom:0;">✨ 銀行・NISAスクショからAI読取</button>
+      <div id="assetAiPanel" style="display:none;margin-top:10px;" class="stack">
+        <div class="row-between" style="gap:8px;flex-wrap:wrap;">
+          <label class="file-btn" style="flex:1;justify-content:center;">
+            📷 スクショを選ぶ（複数可）
+            <input type="file" id="assetAiFiles" accept="image/*" multiple>
+          </label>
+          <button type="button" id="assetAiClearFiles" class="btn-secondary" style="display:none;padding:6px 10px;font-size:12px;">クリア</button>
+        </div>
+        <div id="assetAiThumbs" style="display:none;gap:6px;flex-wrap:wrap;"></div>
+        <textarea id="assetAiText" class="input" rows="2" placeholder="テキスト貼り付けもOK（例: ソニー銀行 120万、楽天NISA 85万円）"></textarea>
+        <button type="button" id="assetAiRunBtn" class="btn-primary">✨ 残高を読み取って反映</button>
+        <div id="assetAiStatus" class="ai-status" style="display:none;"></div>
       </div>
     </div>
     <div class="row-between">
@@ -4078,7 +4096,13 @@ dialog::backdrop {
     const model = cfg.model || AI_DEFAULT_MODEL;
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
     const parts = [];
-    if (opts.imageBase64 && opts.imageMime) {
+    if (Array.isArray(opts.images) && opts.images.length) {
+      opts.images.forEach(im => {
+        if (im && im.base64 && im.mime) {
+          parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } });
+        }
+      });
+    } else if (opts.imageBase64 && opts.imageMime) {
       parts.push({ inline_data: { mime_type: opts.imageMime, data: opts.imageBase64 } });
     }
     parts.push({ text: String(opts.prompt || '') });
@@ -4331,10 +4355,12 @@ dialog::backdrop {
 
     titleEl.textContent = mode === 'month'
       ? `✨ ${state.dashYear}年${state.dashMonth}月のAIふりかえり`
-      : `✨ ${state.annualYear}年のAI年間ふりかえり`;
+      : mode === 'assets'
+        ? '✨ AI資産分析・バランス診断'
+        : `✨ ${state.annualYear}年のAI年間ふりかえり`;
     stEl.style.display = '';
     stEl.className = 'ai-status loading';
-    stEl.textContent = '✨ 家計データを分析しています...';
+    stEl.textContent = mode === 'assets' ? '✨ 資産データを分析しています...' : '✨ 家計データを分析しています...';
     bodyEl.textContent = '';
     copyBtn.style.display = 'none';
     dlg.showModal();
@@ -4370,6 +4396,41 @@ dialog::backdrop {
           `構成は「1. 良かった点」「2. 注意・見直しポイント」「3. 今月残り・来月に向けたアクション（2〜3個）」の3つに分け、マークダウン記号(###や**)は使わずスマホで読みやすく書いてください。`,
           `【データ(JSON)】`,
           JSON.stringify({ year: y, month: m, today: todayStr(), categories: summary, topVariableMemos: topMemos })
+        ].join('\n');
+      } else if (mode === 'assets') {
+        const snaps = getSortedSnapshotsAsc();
+        if (!snaps.length) throw new Error('資産記録がまだありません。「＋ 残高を記録」から1件以上登録してください。');
+        const latest = snaps[snaps.length - 1];
+        const prev = snaps.length >= 2 ? snaps[snaps.length - 2] : null;
+        const history = snaps.slice(-24).map(s => ({
+          date: s.date,
+          total: s.total,
+          cash: s.cashTotal,
+          invest: s.investTotal,
+          memo: s.memo || ''
+        }));
+        const cashPct = latest.total > 0 ? Math.round((latest.cashTotal / latest.total) * 100) : 0;
+        const investPct = latest.total > 0 ? (100 - cashPct) : 0;
+        prompt = [
+          `あなたは親しみやすい日本の家計・資産形成アドバイザーです。以下の資産残高スナップショットデータを分析し、日本語で簡潔・具体的にアドバイスを作成してください。`,
+          `構成は「1. 現在の資産バランス（預金・現金と投資の割合）」「2. 推移の傾向と特徴」「3. 今後に向けた具体的なヒント（2〜3個）」の3つに分け、マークダウン記号(###や**)は使わずスマホで読みやすく書いてください。`,
+          `特定の金融商品の売買推奨は避け、生活防衛資金や積立ペース・バランス配分の観点で現実的にコメントしてください。`,
+          `【データ(JSON)】`,
+          JSON.stringify({
+            today: todayStr(),
+            recordCount: snaps.length,
+            latest: {
+              date: latest.date,
+              total: latest.total,
+              cashTotal: latest.cashTotal,
+              investTotal: latest.investTotal,
+              cashPct,
+              investPct,
+              prevDiffTotal: prev ? (latest.total - prev.total) : null,
+              accounts: latest.items || []
+            },
+            history
+          })
         ].join('\n');
       } else {
         const y = state.annualYear;
@@ -4409,6 +4470,7 @@ dialog::backdrop {
 
   document.getElementById('aiMonthReviewBtn').addEventListener('click', () => runAiReview('month'));
   document.getElementById('aiAnnualReviewBtn').addEventListener('click', () => runAiReview('annual'));
+  document.getElementById('aiAssetReviewBtn').addEventListener('click', () => runAiReview('assets'));
   document.getElementById('aiReviewCopyBtn').addEventListener('click', () => {
     const t = document.getElementById('aiReviewBody').textContent;
     if (!t) return;
@@ -4756,8 +4818,151 @@ dialog::backdrop {
 
     document.getElementById('assetItemRows').innerHTML = seedItems.map(buildAssetRowHtml).join('');
     updateAssetModalTotal();
+    resetAssetAiPanel();
     document.getElementById('assetDialog').showModal();
   }
+
+  let assetAiImgs = [];
+  function resetAssetAiFiles() {
+    assetAiImgs = [];
+    const thumbs = document.getElementById('assetAiThumbs');
+    thumbs.innerHTML = '';
+    thumbs.style.display = 'none';
+    document.getElementById('assetAiClearFiles').style.display = 'none';
+    document.getElementById('assetAiFiles').value = '';
+  }
+  function resetAssetAiPanel() {
+    resetAssetAiFiles();
+    document.getElementById('assetAiPanel').style.display = 'none';
+    document.getElementById('assetAiText').value = '';
+    document.getElementById('assetAiStatus').style.display = 'none';
+  }
+
+  document.getElementById('assetAiToggleBtn').addEventListener('click', () => {
+    const p = document.getElementById('assetAiPanel');
+    p.style.display = p.style.display === 'none' ? '' : 'none';
+  });
+  document.getElementById('assetAiClearFiles').addEventListener('click', resetAssetAiFiles);
+  document.getElementById('assetAiFiles').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []).slice(0, 6);
+    if (!files.length) return;
+    const st = document.getElementById('assetAiStatus');
+    st.style.display = '';
+    st.className = 'ai-status loading';
+    st.textContent = `画像を準備中... (${files.length}枚)`;
+    try {
+      const converted = [];
+      for (const f of files) {
+        converted.push(await resizeImageToBase64(f, 1280));
+      }
+      assetAiImgs = converted;
+      const thumbs = document.getElementById('assetAiThumbs');
+      thumbs.innerHTML = assetAiImgs.map(im => `<img src="${im.previewUrl}" alt="スクショ" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">`).join('');
+      thumbs.style.display = 'flex';
+      document.getElementById('assetAiClearFiles').style.display = '';
+      st.style.display = 'none';
+    } catch (err) {
+      st.className = 'ai-status err';
+      st.textContent = err.message || '画像を読み込めませんでした';
+    }
+  });
+
+  document.getElementById('assetAiRunBtn').addEventListener('click', async () => {
+    const txt = document.getElementById('assetAiText').value.trim();
+    const st = document.getElementById('assetAiStatus');
+    const runBtn = document.getElementById('assetAiRunBtn');
+    if (!assetAiImgs.length && !txt) {
+      st.style.display = '';
+      st.className = 'ai-status err';
+      st.textContent = 'スクショを選ぶか、残高テキストを入力してください。';
+      return;
+    }
+    st.style.display = '';
+    st.className = 'ai-status loading';
+    st.textContent = '✨ 銀行・証券画面から残高を読み取っています...';
+    runBtn.disabled = true;
+
+    try {
+      const existingRows = Array.from(document.querySelectorAll('#assetItemRows .asset-edit-row'));
+      const existingNames = existingRows
+        .map(r => r.querySelector('[data-af="name"]').value.trim())
+        .filter(Boolean);
+      const prompt = [
+        `あなたは日本の家計・資産管理アシスタントです。銀行アプリや証券口座（NISA等）のスクリーンショットまたはテキストから、口座ごとの現在の残高（評価額）を抽出してください。`,
+        `【現在アプリに登録されている口座名一覧】`,
+        existingNames.length ? existingNames.join(' / ') : DEFAULT_ASSET_ACCOUNTS.map(a => a.name).join(' / '),
+        `【ルール】`,
+        `・読み取った口座が上記の既存口座名と一致・対応する場合は、必ずその既存口座名をそのまま name に使ってください（例: 楽天証券のつみたてNISA画面なら「つみたてNISA（楽天）」、松井証券のNISAなら「つみたてNISA（松井）」、ソニー銀行なら「ソニー銀行（貯金）」）。`,
+        `・既存一覧に該当しない新しい口座・証券の場合は、分かりやすい口座名で追加してください。`,
+        `・kind は預金・現金・普通預金・定期預金なら "cash"、NISA・投資信託・株式・iDeCo等なら "invest" にしてください。`,
+        `・amount は円単位の整数（小数点以下は四捨五入、カンマや円マークなし）。評価損益ではなく「残高／評価額合計」を採用してください。`,
+        `・画像やテキストに含まれていない口座は出力しないでください。`,
+        txt ? `【入力テキスト】\n${txt}` : '',
+        `【出力JSON形式】`,
+        `{"items":[{"name":"口座名","kind":"cash","amount":1234567}]}`
+      ].filter(Boolean).join('\n');
+
+      const raw = await callGemini({
+        prompt,
+        images: assetAiImgs,
+        jsonMode: true,
+        maxOutputTokens: 2000,
+        temperature: 0.15
+      });
+      const data = parseAiJson(raw);
+      const items = (data && Array.isArray(data.items)) ? data.items : [];
+      if (!items.length) throw new Error('残高を読み取れませんでした。画像やテキストを見直してください。');
+
+      const wrap = document.getElementById('assetItemRows');
+      let updatedCount = 0;
+      let addedCount = 0;
+      const normKey = s => String(s || '').replace(/[\s　（）()・\-]/g, '').toLowerCase();
+
+      items.forEach(it => {
+        const name = String(it.name || '').trim();
+        const amt = Math.round(Number(it.amount) || 0);
+        const kind = it.kind === 'invest' ? 'invest' : 'cash';
+        if (!name) return;
+
+        const rows = Array.from(wrap.querySelectorAll('.asset-edit-row'));
+        const nk = normKey(name);
+        let matched = rows.find(r => normKey(r.querySelector('[data-af="name"]').value) === nk);
+        if (!matched) {
+          matched = rows.find(r => {
+            const rk = normKey(r.querySelector('[data-af="name"]').value);
+            return rk && (rk.includes(nk) || nk.includes(rk));
+          });
+        }
+        if (matched) {
+          matched.querySelector('[data-af="amount"]').value = amt;
+          updatedCount++;
+        } else {
+          wrap.insertAdjacentHTML('beforeend', buildAssetRowHtml({ name, kind, amount: amt }));
+          addedCount++;
+        }
+      });
+
+      updateAssetModalTotal();
+      st.className = 'ai-status';
+      st.style.background = 'var(--income-soft)';
+      st.style.color = 'var(--income)';
+      st.style.borderColor = 'var(--income)';
+      const partsMsg = [];
+      if (updatedCount) partsMsg.push(`${updatedCount}件を更新`);
+      if (addedCount) partsMsg.push(`${addedCount}件を追加`);
+      st.textContent = `✨ ${partsMsg.join('・')}しました。金額を確認して「保存」してください。`;
+      resetAssetAiFiles();
+      document.getElementById('assetAiText').value = '';
+    } catch (err) {
+      st.style.background = '';
+      st.style.color = '';
+      st.style.borderColor = '';
+      st.className = 'ai-status err';
+      st.textContent = err.message || String(err);
+    } finally {
+      runBtn.disabled = false;
+    }
+  });
 
   document.getElementById('addAssetSnapBtn').addEventListener('click', () => openAssetDialog(null));
   document.getElementById('assetAddRowBtn').addEventListener('click', () => {
