@@ -928,7 +928,7 @@ details.card summary::-webkit-details-marker {
   margin: 0 auto;
   height: var(--nav-h);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .nav-btn {
@@ -1071,6 +1071,403 @@ dialog::backdrop {
 .file-btn input {
   display: none;
 }
+/* ---- v4 Enhancements ---- */
+.sign-btn {
+  flex: none;
+  min-width: 36px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-muted);
+  margin-right: 6px;
+  display: grid;
+  place-items: center;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.sign-btn.neg {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.amount-input.neg {
+  color: var(--danger);
+}
+.ai-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid rgba(15, 118, 110, 0.28);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
+}
+.ai-btn:active { transform: scale(0.98); }
+.ai-btn.full { width: 100%; margin-bottom: 10px; }
+
+.budget-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.budget-group-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.budget-item.clickable {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 8px 6px;
+  margin: 0 -6px;
+  transition: background 0.12s;
+}
+.budget-item.clickable:active {
+  background: var(--surface-alt);
+}
+.budget-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.budget-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+.budget-pace {
+  flex: none;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.budget-pace.over { color: var(--danger); }
+.budget-total-row {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px solid var(--border);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.adv-acts {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.adv-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  border: 1px solid rgba(217, 119, 6, 0.25);
+  font-size: 13px;
+  font-weight: 700;
+}
+.adv-summary-bar.settled {
+  background: var(--accent-soft);
+  border-color: rgba(15, 118, 110, 0.25);
+}
+
+.bulk-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 112px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.bulk-row:last-child { border-bottom: none; }
+.bulk-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.bulk-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bulk-note {
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bulk-row .input {
+  height: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bulk-total {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ai-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.ai-chip.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ai-status {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  line-height: 1.5;
+  word-break: break-word;
+}
+.ai-status.loading {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.ai-status.err {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.ai-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ai-thumb {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.ai-rcpt-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px;
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-rcpt-top {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+.ai-rcpt-bot {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+.ai-rcpt-item .input {
+  height: 36px;
+  font-size: 13px;
+  padding: 0 8px;
+}
+.ai-review-box {
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---- v5 Asset Tracking Tab ---- */
+.asset-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+.asset-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.asset-total-val {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+.asset-diff-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+}
+.asset-diff-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+}
+.asset-diff-pill.pos { background: var(--accent-soft); color: var(--accent); }
+.asset-diff-pill.neg { background: var(--danger-soft); color: var(--danger); }
+.asset-alloc-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-alt);
+  margin: 12px 0 8px;
+}
+.asset-alloc-cash { background: var(--income); transition: width 0.25s ease; }
+.asset-alloc-invest { background: var(--saving); transition: width 0.25s ease; }
+.asset-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.asset-split-box {
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+.asset-split-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.asset-split-val {
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.asset-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.asset-seg {
+  display: inline-flex;
+  background: var(--surface-alt);
+  padding: 3px;
+  border-radius: 8px;
+  gap: 2px;
+}
+.asset-seg button {
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.asset-seg button.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.asset-acc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--border);
+}
+.asset-acc-row:last-child { border-bottom: none; }
+.asset-acc-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.asset-acc-name {
+  font-weight: 700;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.badge.cash { background: rgba(2, 132, 199, 0.12); color: var(--income); }
+.badge.invest { background: rgba(124, 58, 237, 0.12); color: var(--saving); }
+.asset-acc-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.asset-acc-amt { font-weight: 800; font-size: 14.5px; }
+.asset-acc-diff { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+.asset-acc-diff.pos { color: var(--accent); }
+.asset-acc-diff.neg { color: var(--danger); }
+
+.asset-edit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) 74px minmax(0, 1fr) 30px;
+  gap: 5px;
+  align-items: center;
+}
+.asset-edit-row .input {
+  height: 36px;
+  padding: 0 7px;
+  font-size: 13px;
+}
+
 </style>
 </head>
 <body>
@@ -1101,8 +1498,11 @@ dialog::backdrop {
         <button type="button" class="seg-btn" data-mode="advance">立て替え・返済</button>
       </div>
 
+      <button type="button" id="aiReceiptBtn" class="ai-btn full">✨ レシート・明細スクショからAI自動入力</button>
+
       <div class="card">
         <div class="amount-display-wrap">
+          <button type="button" id="signToggleBtn" class="sign-btn" aria-label="プラス・マイナス切替" aria-pressed="false">＋</button>
           <span class="yen-sign">¥</span>
           <input id="amountInput" class="amount-input" type="text" inputmode="numeric" placeholder="0" aria-label="金額">
         </div>
@@ -1179,6 +1579,7 @@ dialog::backdrop {
         <div class="kpi">
           <div class="kpi-label">収入</div>
           <div id="kpiIncome" class="kpi-val income">¥0</div>
+          <div id="kpiIncomeSub" class="kpi-sub"></div>
         </div>
         <div class="kpi">
           <div class="kpi-label">支出</div>
@@ -1199,8 +1600,13 @@ dialog::backdrop {
           <div class="kpi-label">立て替え返金残額</div>
           <div id="advanceRemainVal" class="advance-amt">¥0</div>
         </div>
-        <button type="button" id="quickRepayBtn" class="btn-secondary">返済を記録</button>
+        <div class="adv-acts">
+          <button type="button" id="advDetailBtn" class="btn-secondary">未精算内訳</button>
+          <button type="button" id="quickRepayBtn" class="btn-secondary">返済</button>
+        </div>
       </div>
+
+      <button type="button" id="aiMonthReviewBtn" class="ai-btn full">✨ AI今月ふりかえり</button>
 
       <div class="card">
         <div class="card-title">
@@ -1235,6 +1641,10 @@ dialog::backdrop {
       <div id="histFilterRow" class="filter-row">
         <select id="histCatFilter" class="input" aria-label="費目絞り込み"></select>
         <input id="histSearch" class="input" type="search" placeholder="メモ検索">
+      </div>
+      <div id="histAdvBar" class="adv-summary-bar" style="display:none;">
+        <span id="histAdvRemain">返金残額 ¥0</span>
+        <button type="button" id="histAdvFilterBtn" class="btn-secondary" style="padding:5px 10px;font-size:12px;">未精算分のみ</button>
       </div>
 
       <div class="card">
@@ -1273,6 +1683,8 @@ dialog::backdrop {
         </div>
       </div>
 
+      <button type="button" id="aiAnnualReviewBtn" class="ai-btn full">✨ AI年間ふりかえり＆来年の予算提案</button>
+
       <div class="card">
         <div class="chip-bar" id="annualChartTabs">
           <button type="button" class="chip-btn active" data-metric="balance">収支</button>
@@ -1291,6 +1703,61 @@ dialog::backdrop {
         <div id="annualMonthList"></div>
       </div>
     </section>
+
+    <!-- 5. 資産タブ -->
+    <section id="view-assets" class="view">
+      <div class="asset-hero">
+        <div class="asset-hero-top">
+          <div>
+            <div class="kpi-label">総資産</div>
+            <div id="assetTotalVal" class="asset-total-val">¥0</div>
+            <div id="assetDiffRow" class="asset-diff-row"></div>
+          </div>
+          <button type="button" id="addAssetSnapBtn" class="btn-primary" style="width:auto;padding:9px 14px;font-size:13px;">＋ 残高を記録</button>
+        </div>
+        <div class="asset-alloc-bar">
+          <div id="assetCashBar" class="asset-alloc-cash" style="width:50%;"></div>
+          <div id="assetInvestBar" class="asset-alloc-invest" style="width:50%;"></div>
+        </div>
+        <div class="asset-split-grid">
+          <div class="asset-split-box">
+            <div class="asset-split-lbl"><span class="legend-dot" style="background:var(--income);"></span>預金・現金 <span id="assetCashPct"></span></div>
+            <div id="assetCashVal" class="asset-split-val">¥0</div>
+          </div>
+          <div class="asset-split-box">
+            <div class="asset-split-lbl"><span class="legend-dot" style="background:var(--saving);"></span>投資 <span id="assetInvestPct"></span></div>
+            <div id="assetInvestVal" class="asset-split-val">¥0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="asset-ctrl-row">
+          <div class="asset-seg" id="assetMetricSeg">
+            <button type="button" class="active" data-ametric="total">総資産</button>
+            <button type="button" data-ametric="cash">預金・現金</button>
+            <button type="button" data-ametric="invest">投資</button>
+          </div>
+          <div class="asset-seg" id="assetPeriodSeg">
+            <button type="button" class="active" data-aperiod="all">全期間</button>
+            <button type="button" data-aperiod="1y">1年</button>
+            <button type="button" data-aperiod="6m">6ヶ月</button>
+          </div>
+        </div>
+        <div id="assetChartFocus" class="chart-focus"></div>
+        <div id="assetChart" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">最新の口座別残高</div>
+        <div id="assetAccList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">資産記録の履歴</div>
+        <div id="assetSnapList" class="history-list"></div>
+      </div>
+    </section>
   </main>
 
   <nav class="bottom-nav" aria-label="メインメニュー">
@@ -1299,17 +1766,21 @@ dialog::backdrop {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
         <span>入力</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="dashboard">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-        <span>今月</span>
-      </button>
       <button type="button" class="nav-btn" data-tab="history">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         <span>履歴</span>
       </button>
+      <button type="button" class="nav-btn" data-tab="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>今月</span>
+      </button>
       <button type="button" class="nav-btn" data-tab="annual">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         <span>年間</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="assets">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        <span>資産</span>
       </button>
     </div>
   </nav>
@@ -1388,6 +1859,31 @@ dialog::backdrop {
       </div>
     </details>
 
+
+    <details>
+      <summary style="font-weight:700; cursor:pointer; margin-bottom:8px;">✨ AI設定（Gemini API）</summary>
+      <div class="stack">
+        <div class="field">
+          <label for="aiApiKey">Gemini API Key（レシピ帖・勉強ログと共通）</label>
+          <input id="aiApiKey" class="input" type="password" placeholder="AIza..." autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="aiModel">使用モデル</label>
+          <input id="aiModel" class="input" type="text" placeholder="gemini-3.5-flash" autocomplete="off">
+        </div>
+        <div class="ai-chips" id="aiModelChips">
+          <button type="button" class="ai-chip" data-ai-model="gemini-3.5-flash">gemini-3.5-flash（標準）</button>
+          <button type="button" class="ai-chip" data-ai-model="gemini-3.8-flash">gemini-3.8-flash（高精度）</button>
+          <button type="button" class="ai-chip" data-ai-model="gemini-3.5-flash-lite">gemini-3.5-flash-lite（軽量）</button>
+        </div>
+        <div id="aiCfgStatus" class="ai-status" style="display:none;"></div>
+        <div class="btn-row">
+          <button type="button" id="aiSaveBtn" class="btn-primary" style="flex:1;">AI設定を保存</button>
+          <button type="button" id="aiTestBtn" class="btn-secondary">接続テスト</button>
+        </div>
+      </div>
+    </details>
+
     <details>
       <summary style="font-weight:700; cursor:pointer; margin-bottom:8px;">予算設定</summary>
       <div id="budgetEditor" class="stack"></div>
@@ -1435,6 +1931,134 @@ dialog::backdrop {
   </div>
 </dialog>
 
+
+
+<!-- 資産残高の記録・編集ダイアログ -->
+<dialog id="assetDialog">
+  <div class="dialog-head">
+    <span id="assetDialogTitle">資産残高を記録</span>
+    <button type="button" class="icon-btn" data-close="assetDialog" aria-label="閉じる">✕</button>
+  </div>
+  <div class="dialog-body stack">
+    <input type="hidden" id="assetEditId">
+    <div class="field-row">
+      <div class="field">
+        <label for="assetDate">記録日</label>
+        <input id="assetDate" class="input" type="date">
+      </div>
+      <div class="field">
+        <label for="assetMemo">メモ（任意）</label>
+        <input id="assetMemo" class="input" type="text" placeholder="例: ボーナス後">
+      </div>
+    </div>
+    <div class="row-between">
+      <span style="font-size:12px;font-weight:700;color:var(--text-muted);">口座・項目別の残高</span>
+      <button type="button" id="assetAddRowBtn" class="btn-secondary" style="padding:5px 10px;font-size:12px;">＋ 口座を追加</button>
+    </div>
+    <div id="assetItemRows" class="stack" style="gap:7px;"></div>
+    <div class="bulk-total">
+      <span id="assetModalSplit">預金 ¥0 / 投資 ¥0</span>
+      <span id="assetModalTotal">合計 ¥0</span>
+    </div>
+  </div>
+  <div class="dialog-foot">
+    <button type="button" id="assetDeleteBtn" class="btn-danger" style="display:none;">削除</button>
+    <button type="button" class="btn-secondary" data-close="assetDialog">キャンセル</button>
+    <button type="button" id="assetSaveBtn" class="btn-primary" style="width:auto;">保存</button>
+  </div>
+</dialog>
+
+<!-- 一括登録ダイアログ -->
+<dialog id="bulkDialog">
+  <div class="dialog-head">
+    <span id="bulkDialogTitle">固定費・資産の一括登録</span>
+    <button type="button" class="icon-btn" data-close="bulkDialog" aria-label="閉じる">✕</button>
+  </div>
+  <div class="dialog-body stack">
+    <div class="field">
+      <label for="bulkDate">登録日</label>
+      <input id="bulkDate" class="input" type="date">
+    </div>
+    <div id="bulkRows"></div>
+    <div class="bulk-total">
+      <span id="bulkCountLabel">選択中 0件</span>
+      <span id="bulkSumLabel">合計 ¥0</span>
+    </div>
+  </div>
+  <div class="dialog-foot">
+    <button type="button" class="btn-secondary" data-close="bulkDialog">キャンセル</button>
+    <button type="button" id="bulkSubmitBtn" class="btn-primary" style="width:auto;">一括登録</button>
+  </div>
+</dialog>
+
+<!-- 立て替え未精算内訳ダイアログ -->
+<dialog id="advanceDetailDialog">
+  <div class="dialog-head">
+    <span>立て替え 未精算の内訳</span>
+    <button type="button" class="icon-btn" data-close="advanceDetailDialog" aria-label="閉じる">✕</button>
+  </div>
+  <div class="dialog-body stack">
+    <div id="advDetailSummary" class="adv-summary-bar"></div>
+    <div id="advDetailList" class="history-list"></div>
+  </div>
+  <div class="dialog-foot">
+    <button type="button" class="btn-secondary" data-close="advanceDetailDialog">閉じる</button>
+    <button type="button" id="advDetailRepayBtn" class="btn-primary" style="width:auto;">この残額で返済を記録</button>
+  </div>
+</dialog>
+
+<!-- AIレシート・明細読取ダイアログ -->
+<dialog id="aiReceiptDialog">
+  <div class="dialog-head">
+    <span>✨ レシート・明細AI読取</span>
+    <button type="button" class="icon-btn" data-close="aiReceiptDialog" aria-label="閉じる">✕</button>
+  </div>
+  <div class="dialog-body stack">
+    <div class="ai-photo-row">
+      <img id="aiRcptPrev" class="ai-thumb" alt="" style="display:none;">
+      <label class="file-btn">
+        📷 写真・スクショを選ぶ
+        <input type="file" id="aiRcptFile" accept="image/*">
+      </label>
+      <button type="button" id="aiRcptPhotoDel" class="btn-danger" style="display:none;padding:6px 10px;font-size:12px;">外す</button>
+    </div>
+    <div class="field">
+      <label for="aiRcptText">または明細テキスト・メモを貼り付け（任意）</label>
+      <textarea id="aiRcptText" class="input" style="height:76px;padding:8px 10px;resize:vertical;" placeholder="例：12/28 ラムー 食料品 3,480円、日用品 820円"></textarea>
+    </div>
+    <div class="toggle-row" style="margin-bottom:0;">
+      <span class="toggle-label">立て替えにも同時記録</span>
+      <label class="switch">
+        <input id="aiRcptWithAdv" type="checkbox">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <button type="button" id="aiRcptRunBtn" class="btn-primary">✨ AIで読み取る</button>
+    <div id="aiRcptStatus" class="ai-status" style="display:none;"></div>
+    <div id="aiRcptResults" class="stack"></div>
+  </div>
+  <div class="dialog-foot">
+    <button type="button" class="btn-secondary" data-close="aiReceiptDialog">閉じる</button>
+    <button type="button" id="aiRcptSaveBtn" class="btn-primary" style="width:auto;display:none;">選択分を登録</button>
+  </div>
+</dialog>
+
+<!-- AI家計ふりかえりダイアログ -->
+<dialog id="aiReviewDialog">
+  <div class="dialog-head">
+    <span id="aiReviewTitle">✨ AI家計ふりかえり</span>
+    <button type="button" class="icon-btn" data-close="aiReviewDialog" aria-label="閉じる">✕</button>
+  </div>
+  <div class="dialog-body stack">
+    <div id="aiReviewStatus" class="ai-status" style="display:none;"></div>
+    <div id="aiReviewBody" class="ai-review-box"></div>
+  </div>
+  <div class="dialog-foot">
+    <button type="button" id="aiReviewCopyBtn" class="btn-secondary" style="display:none;">コピー</button>
+    <button type="button" class="btn-secondary" data-close="aiReviewDialog">閉じる</button>
+  </div>
+</dialog>
+
 <!-- 確認ダイアログ -->
 <dialog id="confirmDialog">
   <div class="dialog-head">
@@ -1461,25 +2085,28 @@ dialog::backdrop {
     advances: 'kakeibo_v3_advances',
     budgets: 'kakeibo_v3_budgets',
     transfers: 'kakeibo_v3_transfers',
-    fb: 'kakeibo_v3_firebase'
+    fb: 'kakeibo_v3_firebase',
+    pending: 'kakeibo_v3_pending',
+    ai: 'kakeibo_v3_ai_config',
+    assets: 'kakeibo_v3_asset_snapshots'
   };
 
   const DEFAULT_CATEGORIES = [
-    { name: '食費', group: 'variable', kind: 'expense', budget: 40000 },
-    { name: '雑費', group: 'variable', kind: 'expense', budget: 45000 },
-    { name: '交通費', group: 'variable', kind: 'expense', budget: 5000 },
-    { name: '水道光熱費', group: 'variable', kind: 'expense', budget: 20000 },
-    { name: '家賃', group: 'fixed', kind: 'expense', budget: 70000 },
-    { name: '保育園', group: 'fixed', kind: 'expense', budget: 42480 },
-    { name: '通信費', group: 'fixed', kind: 'expense', budget: 9598 },
-    { name: 'サブスク', group: 'fixed', kind: 'expense', budget: 4665 },
-    { name: '保険料', group: 'fixed', kind: 'expense', budget: 21422 },
-    { name: 'お小遣い', group: 'fixed', kind: 'expense', budget: 30000 },
-    { name: '貯金', group: 'saving', kind: 'saving', budget: 40000 },
-    { name: '子ども貯金', group: 'saving', kind: 'saving', budget: 15000 },
-    { name: 'つみたてNISA', group: 'saving', kind: 'saving', budget: 60000 },
-    { name: '収入（給与）', group: 'income', kind: 'income', budget: 0 },
-    { name: '収入（賞与・その他）', group: 'income', kind: 'income', budget: 0 }
+    { name: '食費', group: 'variable', kind: 'expense', budget: 40000, note: '' },
+    { name: '雑費', group: 'variable', kind: 'expense', budget: 45000, note: '' },
+    { name: '交通費', group: 'variable', kind: 'expense', budget: 5000, note: '' },
+    { name: '水道光熱費', group: 'variable', kind: 'expense', budget: 20000, note: '' },
+    { name: '家賃', group: 'fixed', kind: 'expense', budget: 70000, note: '住信SBI' },
+    { name: '保育園', group: 'fixed', kind: 'expense', budget: 42480, note: 'ゆうちょ' },
+    { name: '通信費', group: 'fixed', kind: 'expense', budget: 9598, note: '伊予¥8,698＋楽天¥900／月' },
+    { name: 'サブスク', group: 'fixed', kind: 'expense', budget: 4665, note: 'Gemini(住信SBI)＋アマプラ・NHK・自治会費(伊予)／年' },
+    { name: '保険料', group: 'fixed', kind: 'expense', budget: 21422, note: '自動車(伊予)¥5,430＋生命(伊予)¥13,526＋生命(楽天)¥2,376／月' },
+    { name: 'お小遣い', group: 'fixed', kind: 'expense', budget: 30000, note: 'パパ・ママではんぶんこ' },
+    { name: '貯金', group: 'saving', kind: 'saving', budget: 40000, note: 'ソニー銀行' },
+    { name: '子ども貯金', group: 'saving', kind: 'saving', budget: 15000, note: 'ゆうちょ銀行（ソニー生命積立）＋その他(住信SBI)' },
+    { name: 'つみたてNISA', group: 'saving', kind: 'saving', budget: 60000, note: '松井証券¥30,000＋楽天¥30,000／月' },
+    { name: '収入（給与）', group: 'income', kind: 'income', budget: 0, note: '' },
+    { name: '収入（賞与・その他）', group: 'income', kind: 'income', budget: 0, note: '' }
   ];
 
   const DEFAULT_TRANSFERS = [
@@ -1528,11 +2155,17 @@ dialog::backdrop {
     histKind: 'entries',
     histCat: 'ALL',
     histQuery: '',
+    histAdvUnsettledOnly: false,
+    pending: { entries: { upsert: [], del: [] }, advances: { upsert: [], del: [] }, assetSnapshots: { upsert: [], del: [] }, master: false },
     annualYear: now.getFullYear(),
     annualMetric: 'balance',
     annualFocusMonth: null,
     entries: [],
     advances: [],
+    assetSnapshots: [],
+    assetMetric: 'total',
+    assetPeriod: 'all',
+    assetFocusId: null,
     budgets: {},
     transfers: [],
     lastSyncAt: 0,
@@ -1740,7 +2373,92 @@ dialog::backdrop {
     return fromFirestoreDoc(await res.json());
   }
 
+  function normalizePending(p) {
+    const base = { entries: { upsert: [], del: [] }, advances: { upsert: [], del: [] }, assetSnapshots: { upsert: [], del: [] }, master: false };
+    if (!p || typeof p !== 'object') return base;
+    for (const col of ['entries', 'advances', 'assetSnapshots']) {
+      if (p[col]) {
+        base[col].upsert = Array.isArray(p[col].upsert) ? Array.from(new Set(p[col].upsert)) : [];
+        base[col].del = Array.isArray(p[col].del) ? Array.from(new Set(p[col].del)) : [];
+      }
+    }
+    base.master = Boolean(p.master);
+    return base;
+  }
+
+  function countPending() {
+    const p = state.pending;
+    return p.entries.upsert.length + p.entries.del.length + p.advances.upsert.length + p.advances.del.length + p.assetSnapshots.upsert.length + p.assetSnapshots.del.length + (p.master ? 1 : 0);
+  }
+
+  function markPending(col, action, id) {
+    if (col === 'master') {
+      state.pending.master = true;
+    } else {
+      const box = state.pending[col];
+      if (action === 'upsert') {
+        box.del = box.del.filter(x => x !== id);
+        if (!box.upsert.includes(id)) box.upsert.push(id);
+      } else if (action === 'del') {
+        box.upsert = box.upsert.filter(x => x !== id);
+        if (!box.del.includes(id)) box.del.push(id);
+      }
+    }
+    saveLS(STORAGE_KEYS.pending, state.pending);
+  }
+
+  function clearPending(col, action, id) {
+    if (col === 'master') {
+      state.pending.master = false;
+    } else {
+      const box = state.pending[col];
+      box[action] = box[action].filter(x => x !== id);
+    }
+    saveLS(STORAGE_KEYS.pending, state.pending);
+  }
+
+  function refreshPendingSyncPill() {
+    if (!state.fb) { setSyncUI('local', 'ローカル'); return; }
+    const cnt = countPending();
+    if (cnt > 0) setSyncUI('error', `未同期(${cnt})`);
+    else setSyncUI('cloud', '同期済');
+  }
+
+  async function flushPendingToCloud() {
+    if (!state.fb) return;
+    for (const col of ['entries', 'advances', 'assetSnapshots']) {
+      const list = col === 'entries' ? state.entries : (col === 'advances' ? state.advances : state.assetSnapshots);
+      const dels = state.pending[col].del.slice();
+      for (const id of dels) {
+        try {
+          await fbDeleteDoc(col, id);
+          clearPending(col, 'del', id);
+        } catch (e) {}
+      }
+      const ups = state.pending[col].upsert.slice();
+      for (const id of ups) {
+        const doc = list.find(x => x.id === id);
+        if (!doc) { clearPending(col, 'upsert', id); continue; }
+        try {
+          await fbPutDoc(col, id, col === 'assetSnapshots' ? toAssetCloudPayload(doc) : doc);
+          clearPending(col, 'upsert', id);
+        } catch (e) {}
+      }
+    }
+    if (state.pending.master) {
+      try {
+        await fbPutDoc('settings', 'master', {
+          budgetsJson: JSON.stringify(state.budgets || {}),
+          transfersJson: JSON.stringify(state.transfers || DEFAULT_TRANSFERS),
+          updatedAt: new Date().toISOString()
+        });
+        clearPending('master');
+      } catch (e) {}
+    }
+  }
+
   async function syncMasterToCloud() {
+    markPending('master');
     if (!state.fb) return;
     try {
       await fbPutDoc('settings', 'master', {
@@ -1748,9 +2466,10 @@ dialog::backdrop {
         transfersJson: JSON.stringify(state.transfers || DEFAULT_TRANSFERS),
         updatedAt: new Date().toISOString()
       });
-      setSyncUI('cloud', '同期済');
+      clearPending('master');
+      refreshPendingSyncPill();
     } catch (e) {
-      setSyncUI('error', '未同期');
+      refreshPendingSyncPill();
     }
   }
 
@@ -1810,9 +2529,11 @@ dialog::backdrop {
     setSyncUI('syncing', '同期中');
     try {
       await fbEnsureToken();
-      const [rawEntries, rawAdvances, masterDoc] = await Promise.all([
+      await flushPendingToCloud();
+      const [rawEntries, rawAdvances, rawAssets, masterDoc] = await Promise.all([
         fbListCollection('entries'),
         fbListCollection('advances'),
+        fbListCollection('assetSnapshots').catch(() => []),
         fbGetDoc('settings', 'master')
       ]);
       if (masterDoc) {
@@ -1861,32 +2582,57 @@ dialog::backdrop {
             }
           }
         } else {
-          processedEntries.push({
+          const obj = {
             id: raw.id,
             date: raw.date || todayStr(),
             category: normalizeCategory(raw.category),
             amount: Number(raw.amount) || 0,
             memo: raw.memo || '',
             createdAt: raw.createdAt || ''
-          });
+          };
+          if (raw.updatedAt) obj.updatedAt = raw.updatedAt;
+          if (raw.linkedAdvanceId) obj.linkedAdvanceId = raw.linkedAdvanceId;
+          processedEntries.push(obj);
         }
       }
 
-      const processedAdvances = rawAdvances.map(a => ({
-        id: a.id,
-        date: a.date || todayStr(),
-        type: a.type === 'repay' ? 'repay' : 'advance',
-        amount: Number(a.amount) || 0,
-        memo: a.memo || '',
-        createdAt: a.createdAt || ''
-      }));
+      const processedAdvances = rawAdvances.map(a => {
+        const obj = {
+          id: a.id,
+          date: a.date || todayStr(),
+          type: a.type === 'repay' ? 'repay' : 'advance',
+          amount: Number(a.amount) || 0,
+          memo: a.memo || '',
+          createdAt: a.createdAt || ''
+        };
+        if (a.updatedAt) obj.updatedAt = a.updatedAt;
+        if (a.linkedEntryId) obj.linkedEntryId = a.linkedEntryId;
+        return obj;
+      });
 
-      state.entries = processedEntries;
-      state.advances = processedAdvances;
+      // Safe merge: keep any still-pending local upserts and honor pending deletes
+      const mergeCol = (cloudList, localList, pend) => {
+        const delSet = new Set(pend.del);
+        const map = new Map();
+        for (const item of cloudList) {
+          if (!delSet.has(item.id)) map.set(item.id, item);
+        }
+        for (const id of pend.upsert) {
+          const loc = localList.find(x => x.id === id);
+          if (loc) map.set(id, loc);
+        }
+        return Array.from(map.values());
+      };
+
+      const processedAssets = (rawAssets || []).map(fromAssetCloudDoc);
+      state.entries = mergeCol(processedEntries, state.entries, state.pending.entries);
+      state.advances = mergeCol(processedAdvances, state.advances, state.pending.advances);
+      state.assetSnapshots = mergeCol(processedAssets, state.assetSnapshots, state.pending.assetSnapshots);
       saveLS(STORAGE_KEYS.entries, state.entries);
       saveLS(STORAGE_KEYS.advances, state.advances);
+      saveLS(STORAGE_KEYS.assets, state.assetSnapshots);
       state.lastSyncAt = Date.now();
-      setSyncUI('cloud', '同期済');
+      refreshPendingSyncPill();
       renderCurrentTab();
       if (!silent) showToast('同期しました');
     } catch (e) {
@@ -1897,45 +2643,72 @@ dialog::backdrop {
 
   // Data mutation helpers
   async function addEntry(entry, alsoAdvance = false) {
-    state.entries.unshift(entry);
-    saveLS(STORAGE_KEYS.entries, state.entries);
+    const nowIso = new Date().toISOString();
+    entry.updatedAt = nowIso;
     let advDoc = null;
     if (alsoAdvance) {
+      const advId = genId();
+      entry.linkedAdvanceId = advId;
       advDoc = {
-        id: genId(),
+        id: advId,
         date: entry.date,
         type: 'advance',
         amount: entry.amount,
         memo: entry.memo || entry.category,
-        createdAt: entry.createdAt
+        linkedEntryId: entry.id,
+        createdAt: entry.createdAt || nowIso,
+        updatedAt: nowIso
       };
       state.advances.unshift(advDoc);
       saveLS(STORAGE_KEYS.advances, state.advances);
+      markPending('advances', 'upsert', advDoc.id);
     }
+    state.entries.unshift(entry);
+    saveLS(STORAGE_KEYS.entries, state.entries);
+    markPending('entries', 'upsert', entry.id);
     renderCurrentTab();
     if (state.fb) {
       try {
         await fbPutDoc('entries', entry.id, entry);
-        if (advDoc) await fbPutDoc('advances', advDoc.id, advDoc);
-        setSyncUI('cloud', '同期済');
+        clearPending('entries', 'upsert', entry.id);
+        if (advDoc) {
+          await fbPutDoc('advances', advDoc.id, advDoc);
+          clearPending('advances', 'upsert', advDoc.id);
+        }
+        refreshPendingSyncPill();
       } catch (e) {
-        setSyncUI('error', '未同期');
+        refreshPendingSyncPill();
       }
     }
   }
 
   async function addAdvance(adv) {
+    adv.updatedAt = new Date().toISOString();
     state.advances.unshift(adv);
     saveLS(STORAGE_KEYS.advances, state.advances);
+    markPending('advances', 'upsert', adv.id);
     renderCurrentTab();
     if (state.fb) {
       try {
         await fbPutDoc('advances', adv.id, adv);
-        setSyncUI('cloud', '同期済');
+        clearPending('advances', 'upsert', adv.id);
+        refreshPendingSyncPill();
       } catch (e) {
-        setSyncUI('error', '未同期');
+        refreshPendingSyncPill();
       }
     }
+  }
+
+  function getUnsettledAdvances() {
+    const sorted = state.advances.slice().sort((a, b) => (a.date + (a.createdAt || '')).localeCompare(b.date + (b.createdAt || '')));
+    let bal = 0;
+    let lastSettledIdx = -1;
+    sorted.forEach((a, idx) => {
+      bal += (a.type === 'advance' ? Number(a.amount) : -Number(a.amount));
+      if (bal <= 0) lastSettledIdx = idx;
+    });
+    if (bal <= 0) return [];
+    return sorted.slice(lastSettledIdx + 1).reverse();
   }
 
   // Rendering: Input tab
@@ -2037,7 +2810,16 @@ dialog::backdrop {
     }
 
     const balance = income - expense - saving;
+    const salInc = byCat['収入（給与）'] || 0;
+    const bonInc = byCat['収入（賞与・その他）'] || 0;
     document.getElementById('kpiIncome').textContent = fmtYen(income);
+    const incSubEl = document.getElementById('kpiIncomeSub');
+    if (incSubEl) {
+      const parts = [];
+      if (salInc) parts.push(`給与 ${fmtYen(salInc)}`);
+      if (bonInc) parts.push(`賞与他 ${fmtYen(bonInc)}`);
+      incSubEl.textContent = parts.join(' / ');
+    }
     document.getElementById('kpiExpense').textContent = fmtYen(expense);
     document.getElementById('kpiSaving').textContent = fmtYen(saving);
     const balEl = document.getElementById('kpiBalance');
@@ -2049,6 +2831,10 @@ dialog::backdrop {
     banner.classList.toggle('settled', advBal <= 0);
     document.getElementById('advanceRemainVal').textContent = fmtYen(advBal);
 
+    const isCurrentMonth = (state.dashYear === now.getFullYear() && state.dashMonth === now.getMonth() + 1);
+    const daysInMonth = new Date(state.dashYear, state.dashMonth, 0).getDate();
+    const remainDays = isCurrentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : 0;
+
     const groups = [
       { key: 'variable', title: '変動費' },
       { key: 'fixed', title: '固定費' },
@@ -2056,17 +2842,34 @@ dialog::backdrop {
     ];
 
     let html = '';
+    let totalBudget = 0, totalUsed = 0;
     for (const g of groups) {
-      html += `<div class="budget-group-title">${g.title}</div>`;
       const cats = DEFAULT_CATEGORIES.filter(c => c.group === g.key);
+      const gUsed = cats.reduce((s, c) => s + (byCat[c.name] || 0), 0);
+      const gBud = cats.reduce((s, c) => s + getBudget(c.name), 0);
+      totalBudget += gBud;
+      totalUsed += gUsed;
+      html += `<div class="budget-group-title"><span>${g.title}</span><span class="budget-group-sub">${fmtYen(gUsed)} / ${fmtYen(gBud)}</span></div>`;
       for (const c of cats) {
         const used = byCat[c.name] || 0;
         const budget = getBudget(c.name);
         const diff = budget - used;
-        const pct = budget > 0 ? Math.min(100, Math.round((used / budget) * 100)) : (used > 0 ? 100 : 0);
+        const pct = budget > 0 ? Math.min(100, Math.max(0, Math.round((used / budget) * 100))) : (used > 0 ? 100 : 0);
         const over = budget > 0 && used > budget;
+        let paceHtml = '';
+        if (g.key === 'variable' && isCurrentMonth && budget > 0) {
+          if (diff >= 0) {
+            const perDay = Math.floor(diff / remainDays);
+            paceHtml = `<span class="budget-pace">残${remainDays}日・1日目安 ${fmtYen(perDay)}</span>`;
+          } else {
+            paceHtml = `<span class="budget-pace over">予算超過</span>`;
+          }
+        }
+        const metaRow = (c.note || paceHtml)
+          ? `<div class="budget-meta-row"><span class="budget-note">${escapeHtml(c.note || '')}</span>${paceHtml}</div>`
+          : '';
         html += `
-          <div class="budget-item">
+          <div class="budget-item clickable" data-jump-cat="${escapeHtml(c.name)}" title="タップで履歴を表示">
             <div class="budget-row">
               <span class="budget-name">${escapeHtml(c.name)}</span>
               <span class="budget-nums">
@@ -2075,9 +2878,17 @@ dialog::backdrop {
               </span>
             </div>
             <div class="bar-track"><div class="bar-fill${over ? ' over' : ''}" style="width:${pct}%"></div></div>
+            ${metaRow}
           </div>`;
       }
     }
+    const totDiff = totalBudget - totalUsed;
+    const totOver = totalBudget > 0 && totalUsed > totalBudget;
+    html += `
+      <div class="budget-total-row">
+        <span>全体合計</span>
+        <span>${fmtYen(totalUsed)} / ${fmtYen(totalBudget)} <span class="budget-diff ${totOver ? 'over' : 'ok'}">${totDiff >= 0 ? '残 ' + fmtYen(totDiff) : '超過 ' + fmtYen(-totDiff)}</span></span>
+      </div>`;
     document.getElementById('budgetList').innerHTML = html;
 
     // Transfers
@@ -2097,6 +2908,17 @@ dialog::backdrop {
     document.getElementById('histMonthLabel').textContent = `${state.histYear}年${state.histMonth}月`;
     const isEntries = state.histKind === 'entries';
     document.getElementById('histFilterRow').style.display = isEntries ? '' : 'none';
+    const advBar = document.getElementById('histAdvBar');
+    if (advBar) {
+      advBar.style.display = isEntries ? 'none' : '';
+      if (!isEntries) {
+        const bal = calcAdvanceBalance();
+        advBar.classList.toggle('settled', bal <= 0);
+        document.getElementById('histAdvRemain').textContent = `返金残額 ${fmtYen(bal)}`;
+        const fBtn = document.getElementById('histAdvFilterBtn');
+        fBtn.textContent = state.histAdvUnsettledOnly ? 'すべて表示' : '未精算分のみ';
+      }
+    }
 
     const catSelect = document.getElementById('histCatFilter');
     if (catSelect.options.length === 0) {
@@ -2137,12 +2959,12 @@ dialog::backdrop {
           </button>`;
       }).join('');
     } else {
-      const items = state.advances
-        .slice()
-        .sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+      const items = state.histAdvUnsettledOnly
+        ? getUnsettledAdvances()
+        : state.advances.slice().sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
 
       if (items.length === 0) {
-        container.innerHTML = `<div class="empty-state">立て替え履歴はありません</div>`;
+        container.innerHTML = `<div class="empty-state">${state.histAdvUnsettledOnly ? '未精算の立て替えはありません' : '立て替え履歴はありません'}</div>`;
         return;
       }
 
@@ -2357,6 +3179,7 @@ dialog::backdrop {
     else if (state.tab === 'dashboard') renderDashboard();
     else if (state.tab === 'history') renderHistory();
     else if (state.tab === 'annual') renderAnnual();
+    else if (state.tab === 'assets') renderAssets();
   }
 
   function switchTab(tab) {
@@ -2504,7 +3327,8 @@ dialog::backdrop {
       entries: state.entries,
       advances: state.advances,
       budgets: state.budgets,
-      transfers: state.transfers
+      transfers: state.transfers,
+      assetSnapshots: state.assetSnapshots
     };
     const stamp = todayStr().replace(/-/g, '');
     const filename = `kakeibo_backup_${stamp}.json`;
@@ -2594,14 +3418,37 @@ dialog::backdrop {
     });
 
     const amountEl = document.getElementById('amountInput');
+    const signBtn = document.getElementById('signToggleBtn');
+    const syncSignUI = () => {
+      const isNeg = amountEl.value.trim().startsWith('-');
+      signBtn.classList.toggle('neg', isNeg);
+      signBtn.textContent = isNeg ? '−' : '＋';
+      signBtn.setAttribute('aria-pressed', isNeg ? 'true' : 'false');
+      amountEl.classList.toggle('neg', isNeg);
+    };
+    signBtn.addEventListener('click', () => {
+      const v = amountEl.value.trim();
+      if (v.startsWith('-')) amountEl.value = v.slice(1);
+      else amountEl.value = '-' + v;
+      syncSignUI();
+    });
+    amountEl.addEventListener('input', syncSignUI);
     document.getElementById('keypad').addEventListener('click', e => {
       const btn = e.target.closest('.key-btn');
       if (!btn) return;
       const key = btn.dataset.key;
+      const isNeg = amountEl.value.trim().startsWith('-');
       const cur = amountEl.value.replace(/[^\d]/g, '');
-      if (key === 'C') amountEl.value = '';
-      else if (key === 'BS') amountEl.value = cur.slice(0, -1);
-      else if (cur.length < 9) amountEl.value = cur === '0' ? key : cur + key;
+      if (key === 'C') {
+        amountEl.value = '';
+      } else if (key === 'BS') {
+        const next = cur.slice(0, -1);
+        amountEl.value = next ? (isNeg ? '-' + next : next) : (isNeg ? '-' : '');
+      } else if (cur.length < 9) {
+        const next = cur === '0' ? key : cur + key;
+        amountEl.value = isNeg ? '-' + next : next;
+      }
+      syncSignUI();
     });
 
     document.getElementById('submitBtn').addEventListener('click', async () => {
@@ -2634,6 +3481,7 @@ dialog::backdrop {
       }
 
       amountEl.value = '';
+      syncSignUI();
       document.getElementById('memoInput').value = '';
       document.getElementById('withAdvanceToggle').checked = false;
     });
@@ -2686,28 +3534,74 @@ dialog::backdrop {
       switchTab('input');
     });
 
-    // Bulk fixed & saving registration
+    // Bulk fixed & saving registration (flexible modal)
+    const updateBulkSummary = () => {
+      let cnt = 0, sum = 0;
+      document.querySelectorAll('#bulkRows .bulk-row').forEach(row => {
+        const chk = row.querySelector('input[type="checkbox"]');
+        const amt = Number(row.querySelector('input[type="number"]').value) || 0;
+        if (chk.checked && amt !== 0) { cnt++; sum += amt; }
+      });
+      document.getElementById('bulkCountLabel').textContent = `選択中 ${cnt}件`;
+      document.getElementById('bulkSumLabel').textContent = `合計 ${fmtYen(sum)}`;
+    };
+
     document.getElementById('bulkFixedBtn').addEventListener('click', () => {
       const monthLabel = `${state.dashYear}年${state.dashMonth}月`;
+      document.getElementById('bulkDialogTitle').textContent = `${monthLabel} 固定費・資産の一括登録`;
+      const isCur = (state.dashYear === now.getFullYear() && state.dashMonth === now.getMonth() + 1);
+      document.getElementById('bulkDate').value = isCur
+        ? todayStr()
+        : `${state.dashYear}-${String(state.dashMonth).padStart(2, '0')}-25`;
       const targets = DEFAULT_CATEGORIES.filter(c => c.group === 'fixed' || c.group === 'saving');
       const existingCats = new Set(getMonthEntries(state.dashYear, state.dashMonth).map(e => normalizeCategory(e.category)));
-      const missing = targets.filter(c => getBudget(c.name) > 0 && !existingCats.has(c.name));
-      if (missing.length === 0) return showToast('今月の固定費・資産は登録済みです');
+      document.getElementById('bulkRows').innerHTML = targets.map(c => {
+        const bud = getBudget(c.name);
+        const done = existingCats.has(c.name);
+        const checked = !done && bud > 0;
+        return `
+          <div class="bulk-row" data-bulk-cat="${escapeHtml(c.name)}">
+            <input type="checkbox" ${checked ? 'checked' : ''} aria-label="${escapeHtml(c.name)}">
+            <div style="min-width:0;">
+              <div class="bulk-name">
+                <span>${escapeHtml(c.name)}</span>
+                ${done ? '<span class="badge rep">登録済</span>' : ''}
+              </div>
+              ${c.note ? `<div class="bulk-note">${escapeHtml(c.note)}</div>` : ''}
+            </div>
+            <input type="number" class="input" value="${bud}" inputmode="numeric">
+          </div>`;
+      }).join('');
+      updateBulkSummary();
+      document.getElementById('bulkDialog').showModal();
+    });
 
-      openConfirm('一括登録', `${monthLabel}の未登録固定費・資産（${missing.length}件）を予算額で一括登録します。`, async () => {
-        const date = `${state.dashYear}-${String(state.dashMonth).padStart(2, '0')}-25`;
-        for (const c of missing) {
-          await addEntry({
-            id: genId(),
-            date,
-            category: c.name,
-            amount: getBudget(c.name),
-            memo: '一括登録',
-            createdAt: new Date().toISOString()
-          }, false);
+    document.getElementById('bulkRows').addEventListener('input', updateBulkSummary);
+    document.getElementById('bulkRows').addEventListener('change', updateBulkSummary);
+
+    document.getElementById('bulkSubmitBtn').addEventListener('click', async () => {
+      const date = document.getElementById('bulkDate').value || todayStr();
+      const items = [];
+      document.querySelectorAll('#bulkRows .bulk-row').forEach(row => {
+        const chk = row.querySelector('input[type="checkbox"]');
+        const amt = Number(row.querySelector('input[type="number"]').value) || 0;
+        if (chk.checked && amt !== 0) {
+          items.push({ category: row.dataset.bulkCat, amount: amt });
         }
-        showToast(`${missing.length}件を一括登録しました`);
       });
+      if (!items.length) return showToast('登録する項目にチェックを入れてください');
+      document.getElementById('bulkDialog').close();
+      for (const it of items) {
+        await addEntry({
+          id: genId(),
+          date,
+          category: it.category,
+          amount: it.amount,
+          memo: '一括登録',
+          createdAt: new Date().toISOString()
+        }, false);
+      }
+      showToast(`${items.length}件を一括登録しました`);
     });
 
     // History filters & edit click
@@ -2741,26 +3635,56 @@ dialog::backdrop {
       openEditDialog(btn.dataset.editKind, btn.dataset.editId);
     });
 
-    // Edit save & delete
+    // Edit save & delete (with linked advance sync & pending queue)
     document.getElementById('editSaveBtn').addEventListener('click', async () => {
       const id = document.getElementById('editId').value;
       const kind = document.getElementById('editKind').value;
       const date = document.getElementById('editDate').value;
       const amount = Number(document.getElementById('editAmount').value);
       const memo = document.getElementById('editMemo').value.trim();
+      const nowIso = new Date().toISOString();
+      let syncedLinked = false;
 
       if (kind === 'entries') {
         const idx = state.entries.findIndex(x => x.id === id);
         if (idx >= 0) {
+          const updatedCat = document.getElementById('editCat').value;
           state.entries[idx] = {
             ...state.entries[idx],
             date,
-            category: document.getElementById('editCat').value,
+            category: updatedCat,
             amount,
-            memo
+            memo,
+            updatedAt: nowIso
           };
           saveLS(STORAGE_KEYS.entries, state.entries);
-          if (state.fb) fbPutDoc('entries', id, state.entries[idx]).catch(() => setSyncUI('error', '未同期'));
+          markPending('entries', 'upsert', id);
+          if (state.fb) {
+            fbPutDoc('entries', id, state.entries[idx])
+              .then(() => { clearPending('entries', 'upsert', id); refreshPendingSyncPill(); })
+              .catch(() => refreshPendingSyncPill());
+          }
+          const linkedAdvId = state.entries[idx].linkedAdvanceId;
+          if (linkedAdvId) {
+            const aIdx = state.advances.findIndex(a => a.id === linkedAdvId);
+            if (aIdx >= 0) {
+              state.advances[aIdx] = {
+                ...state.advances[aIdx],
+                date,
+                amount,
+                memo: memo || updatedCat,
+                updatedAt: nowIso
+              };
+              saveLS(STORAGE_KEYS.advances, state.advances);
+              markPending('advances', 'upsert', linkedAdvId);
+              syncedLinked = true;
+              if (state.fb) {
+                fbPutDoc('advances', linkedAdvId, state.advances[aIdx])
+                  .then(() => { clearPending('advances', 'upsert', linkedAdvId); refreshPendingSyncPill(); })
+                  .catch(() => refreshPendingSyncPill());
+              }
+            }
+          }
         }
       } else {
         const idx = state.advances.findIndex(x => x.id === id);
@@ -2770,33 +3694,66 @@ dialog::backdrop {
             date,
             type: document.getElementById('editAdvType').value,
             amount,
-            memo
+            memo,
+            updatedAt: nowIso
           };
           saveLS(STORAGE_KEYS.advances, state.advances);
-          if (state.fb) fbPutDoc('advances', id, state.advances[idx]).catch(() => setSyncUI('error', '未同期'));
+          markPending('advances', 'upsert', id);
+          if (state.fb) {
+            fbPutDoc('advances', id, state.advances[idx])
+              .then(() => { clearPending('advances', 'upsert', id); refreshPendingSyncPill(); })
+              .catch(() => refreshPendingSyncPill());
+          }
         }
       }
       document.getElementById('editDialog').close();
       renderCurrentTab();
-      showToast('更新しました');
+      showToast(syncedLinked ? '記録と連動立て替えを更新しました' : '更新しました');
     });
 
     document.getElementById('editDeleteBtn').addEventListener('click', () => {
       const id = document.getElementById('editId').value;
       const kind = document.getElementById('editKind').value;
+      const targetEntry = kind === 'entries' ? state.entries.find(x => x.id === id) : null;
+      const linkedAdvId = targetEntry && targetEntry.linkedAdvanceId && state.advances.some(a => a.id === targetEntry.linkedAdvanceId)
+        ? targetEntry.linkedAdvanceId
+        : null;
       document.getElementById('editDialog').close();
-      openConfirm('削除確認', 'この記録を削除しますか？', async () => {
+      const msg = linkedAdvId
+        ? 'この記録を削除しますか？（連動する立て替え記録も同時に削除されます）'
+        : 'この記録を削除しますか？';
+      openConfirm('削除確認', msg, async () => {
         if (kind === 'entries') {
           state.entries = state.entries.filter(x => x.id !== id);
           saveLS(STORAGE_KEYS.entries, state.entries);
-          if (state.fb) fbDeleteDoc('entries', id).catch(() => setSyncUI('error', '未同期'));
+          markPending('entries', 'del', id);
+          if (state.fb) {
+            fbDeleteDoc('entries', id)
+              .then(() => { clearPending('entries', 'del', id); refreshPendingSyncPill(); })
+              .catch(() => refreshPendingSyncPill());
+          }
+          if (linkedAdvId) {
+            state.advances = state.advances.filter(a => a.id !== linkedAdvId);
+            saveLS(STORAGE_KEYS.advances, state.advances);
+            markPending('advances', 'del', linkedAdvId);
+            if (state.fb) {
+              fbDeleteDoc('advances', linkedAdvId)
+                .then(() => { clearPending('advances', 'del', linkedAdvId); refreshPendingSyncPill(); })
+                .catch(() => refreshPendingSyncPill());
+            }
+          }
         } else {
           state.advances = state.advances.filter(x => x.id !== id);
           saveLS(STORAGE_KEYS.advances, state.advances);
-          if (state.fb) fbDeleteDoc('advances', id).catch(() => setSyncUI('error', '未同期'));
+          markPending('advances', 'del', id);
+          if (state.fb) {
+            fbDeleteDoc('advances', id)
+              .then(() => { clearPending('advances', 'del', id); refreshPendingSyncPill(); })
+              .catch(() => refreshPendingSyncPill());
+          }
         }
         renderCurrentTab();
-        showToast('削除しました');
+        showToast(linkedAdvId ? '記録と連動立て替えを削除しました' : '削除しました');
       });
     });
 
@@ -2808,6 +3765,7 @@ dialog::backdrop {
         document.getElementById('fbEmail').value = state.fb.email || '';
         document.getElementById('fbPassword').value = state.fb.password || '';
       }
+      renderAiSettingsUI();
       renderBudgetEditor();
       renderTransferEditor();
       document.getElementById('settingsDialog').showModal();
@@ -2918,12 +3876,43 @@ dialog::backdrop {
         if (Array.isArray(data.advances)) state.advances = data.advances;
         if (data.budgets && typeof data.budgets === 'object') state.budgets = data.budgets;
         if (Array.isArray(data.transfers)) state.transfers = data.transfers;
+        if (Array.isArray(data.assetSnapshots)) state.assetSnapshots = data.assetSnapshots;
         saveLS(STORAGE_KEYS.entries, state.entries);
         saveLS(STORAGE_KEYS.advances, state.advances);
         saveLS(STORAGE_KEYS.budgets, state.budgets);
         saveLS(STORAGE_KEYS.transfers, state.transfers);
+        saveLS(STORAGE_KEYS.assets, state.assetSnapshots);
         renderCurrentTab();
-        showToast('バックアップを復元しました');
+        if (state.fb) {
+          openConfirm('クラウドへ反映', 'バックアップを復元しました。復元したデータをFirebaseクラウドへも反映しますか？', async () => {
+            setSyncUI('syncing', '反映中');
+            try {
+              for (const item of state.entries) {
+                markPending('entries', 'upsert', item.id);
+                await fbPutDoc('entries', item.id, item);
+                clearPending('entries', 'upsert', item.id);
+              }
+              for (const adv of state.advances) {
+                markPending('advances', 'upsert', adv.id);
+                await fbPutDoc('advances', adv.id, adv);
+                clearPending('advances', 'upsert', adv.id);
+              }
+              for (const snap of state.assetSnapshots) {
+                markPending('assetSnapshots', 'upsert', snap.id);
+                await fbPutDoc('assetSnapshots', snap.id, toAssetCloudPayload(snap));
+                clearPending('assetSnapshots', 'upsert', snap.id);
+              }
+              await syncMasterToCloud();
+              refreshPendingSyncPill();
+              showToast('クラウドへ反映しました');
+            } catch (err) {
+              refreshPendingSyncPill();
+              showToast('一部クラウド反映に失敗しました（未同期あり）');
+            }
+          });
+        } else {
+          showToast('バックアップを復元しました');
+        }
       } catch (err) {
         showToast('JSONの読み込みに失敗しました');
       }
@@ -2951,9 +3940,11 @@ dialog::backdrop {
     }
     state.entries = loadLS(STORAGE_KEYS.entries, []);
     state.advances = loadLS(STORAGE_KEYS.advances, []);
+    state.assetSnapshots = loadLS(STORAGE_KEYS.assets, []);
     state.budgets = loadLS(STORAGE_KEYS.budgets, {});
     state.transfers = loadLS(STORAGE_KEYS.transfers, DEFAULT_TRANSFERS.map(t => ({ ...t })));
     state.fb = loadLS(STORAGE_KEYS.fb, null);
+    state.pending = normalizePending(loadLS(STORAGE_KEYS.pending, null));
 
     document.getElementById('dateInput').value = todayStr();
     bindEvents();
@@ -2965,6 +3956,925 @@ dialog::backdrop {
       setSyncUI('local', 'ローカル');
     }
   }
+
+  // ---- Dashboard tap-to-history jump (#5) & Advance detail modal (#3) ----
+  document.getElementById('budgetList').addEventListener('click', e => {
+    const item = e.target.closest('[data-jump-cat]');
+    if (!item) return;
+    state.histYear = state.dashYear;
+    state.histMonth = state.dashMonth;
+    state.histKind = 'entries';
+    state.histCat = item.dataset.jumpCat;
+    state.histQuery = '';
+    document.getElementById('histSearch').value = '';
+    document.querySelectorAll('#histKindSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.kind === 'entries'));
+    switchTab('history');
+  });
+
+  document.getElementById('histAdvFilterBtn').addEventListener('click', () => {
+    state.histAdvUnsettledOnly = !state.histAdvUnsettledOnly;
+    renderHistory();
+  });
+
+  document.getElementById('advDetailBtn').addEventListener('click', () => {
+    const bal = calcAdvanceBalance();
+    const unsettled = getUnsettledAdvances();
+    const sumEl = document.getElementById('advDetailSummary');
+    sumEl.classList.toggle('settled', bal <= 0);
+    sumEl.innerHTML = `<span>現在の返金残額</span><span>${fmtYen(bal)}</span>`;
+    const listEl = document.getElementById('advDetailList');
+    if (bal <= 0 || unsettled.length === 0) {
+      listEl.innerHTML = '<div class="empty-state" style="padding:18px 8px;">未精算の立て替えはありません 🎉</div>';
+    } else {
+      listEl.innerHTML = unsettled.map(a => `
+        <button type="button" class="history-item" data-adv-edit="${escapeHtml(a.id)}">
+          <div class="history-left">
+            <div class="history-top">
+              <span>${escapeHtml(a.date)}</span>
+              <span class="badge ${a.type === 'advance' ? 'adv' : 'rep'}">${a.type === 'advance' ? '立て替えた' : '返した'}</span>
+            </div>
+            <div class="history-sub">${escapeHtml(a.memo || '—')}</div>
+          </div>
+          <div class="history-amt">${a.type === 'advance' ? '+' : '-'}${fmtYen(a.amount)}</div>
+        </button>`).join('');
+    }
+    document.getElementById('advDetailRepayBtn').style.display = bal > 0 ? '' : 'none';
+    document.getElementById('advanceDetailDialog').showModal();
+  });
+
+  document.getElementById('advDetailList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-adv-edit]');
+    if (!btn) return;
+    document.getElementById('advanceDetailDialog').close();
+    openEditDialog('advances', btn.dataset.advEdit);
+  });
+
+  document.getElementById('advDetailRepayBtn').addEventListener('click', () => {
+    document.getElementById('advanceDetailDialog').close();
+    document.getElementById('quickRepayBtn').click();
+  });
+
+  // ---- Gemini AI Foundation (#8 & #9) ----
+  const AI_DEFAULT_MODEL = 'gemini-3.5-flash';
+  const cleanVal = v => String(v || '').trim().replace(/^["']|["',]+$/g, '');
+
+  function loadAiCfg() {
+    const o = loadLS(STORAGE_KEYS.ai, null) || {};
+    return {
+      apiKey: cleanVal(o.apiKey || ''),
+      model: cleanVal(o.model || '') || AI_DEFAULT_MODEL
+    };
+  }
+
+  function saveAiCfg(cfg) {
+    const clean = {
+      apiKey: cleanVal(cfg.apiKey || ''),
+      model: cleanVal(cfg.model || '') || AI_DEFAULT_MODEL
+    };
+    saveLS(STORAGE_KEYS.ai, clean);
+    return clean;
+  }
+
+  function syncAiModelChips(model) {
+    document.querySelectorAll('#aiModelChips [data-ai-model]').forEach(b => {
+      b.classList.toggle('active', b.dataset.aiModel === model);
+    });
+  }
+
+  function renderAiSettingsUI() {
+    const cfg = loadAiCfg();
+    document.getElementById('aiApiKey').value = cfg.apiKey;
+    document.getElementById('aiModel').value = cfg.model;
+    syncAiModelChips(cfg.model);
+    const st = document.getElementById('aiCfgStatus');
+    st.style.display = 'none';
+  }
+
+  document.getElementById('aiModelChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-ai-model]');
+    if (!b) return;
+    document.getElementById('aiModel').value = b.dataset.aiModel;
+    syncAiModelChips(b.dataset.aiModel);
+  });
+  document.getElementById('aiModel').addEventListener('input', e => syncAiModelChips(cleanVal(e.target.value)));
+
+  document.getElementById('aiSaveBtn').addEventListener('click', () => {
+    const cfg = saveAiCfg({
+      apiKey: document.getElementById('aiApiKey').value,
+      model: document.getElementById('aiModel').value
+    });
+    document.getElementById('aiApiKey').value = cfg.apiKey;
+    document.getElementById('aiModel').value = cfg.model;
+    syncAiModelChips(cfg.model);
+    showToast('AI設定を保存しました');
+  });
+
+  async function callGemini(opts = {}) {
+    const cfg = loadAiCfg();
+    if (!cfg.apiKey) {
+      document.getElementById('settingsBtn').click();
+      throw new Error('先に設定画面でGemini APIキーを保存してください');
+    }
+    const model = cfg.model || AI_DEFAULT_MODEL;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+    const parts = [];
+    if (opts.imageBase64 && opts.imageMime) {
+      parts.push({ inline_data: { mime_type: opts.imageMime, data: opts.imageBase64 } });
+    }
+    parts.push({ text: String(opts.prompt || '') });
+    const body = {
+      contents: [{ role: 'user', parts }],
+      generationConfig: {
+        temperature: typeof opts.temperature === 'number' ? opts.temperature : 0.3,
+        maxOutputTokens: opts.maxOutputTokens || 3000
+      }
+    };
+    if (opts.jsonMode) body.generationConfig.responseMimeType = 'application/json';
+    let res;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+    } catch (e) {
+      throw new Error('通信に失敗しました。ネット接続を確認してください。');
+    }
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) {
+      const msg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${res.status}`;
+      if (res.status === 400 || res.status === 403) throw new Error('APIキーまたは権限エラーです。設定を確認してください。');
+      if (res.status === 404) throw new Error(`モデル「${model}」が見つかりません。AI設定でモデルを変更してください。`);
+      if (res.status === 429) throw new Error('リクエスト上限に達しました。少し待ってから再試行してください。');
+      if (res.status === 503) throw new Error(`モデル「${model}」が一時的に混雑しています。標準モデルに切り替えるか少し待って再試行してください。`);
+      throw new Error('Gemini APIエラー: ' + msg);
+    }
+    const cand = data && data.candidates && data.candidates[0];
+    if (!cand || !cand.content || !cand.content.parts) throw new Error('AIからの応答が空でした。');
+    const txt = cand.content.parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+    if (!txt) throw new Error('AIからのテキスト応答を取得できませんでした。');
+    return txt;
+  }
+
+  function parseAiJson(raw) {
+    let s = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    try { return JSON.parse(s); } catch (_) {}
+    const i1 = s.indexOf('{'), i2 = s.lastIndexOf('}');
+    if (i1 >= 0 && i2 > i1) {
+      try { return JSON.parse(s.slice(i1, i2 + 1)); } catch (_) {}
+    }
+    throw new Error('AIの応答データを読み取れませんでした。もう一度お試しください。');
+  }
+
+  function resizeImageToBase64(file, maxDim = 1280) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('画像の解析に失敗しました'));
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = cv.toDataURL('image/jpeg', 0.82);
+          resolve({ base64: dataUrl.split(',')[1] || '', mime: 'image/jpeg', previewUrl: dataUrl });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById('aiTestBtn').addEventListener('click', async () => {
+    const cfg = saveAiCfg({
+      apiKey: document.getElementById('aiApiKey').value,
+      model: document.getElementById('aiModel').value
+    });
+    const st = document.getElementById('aiCfgStatus');
+    st.style.display = '';
+    if (!cfg.apiKey) { st.className = 'ai-status err'; st.textContent = 'APIキーを入力してください。'; return; }
+    st.className = 'ai-status loading';
+    st.textContent = '接続テスト中...';
+    try {
+      const r = await callGemini({ prompt: 'OKとだけ短く返答してください。', maxOutputTokens: 32, temperature: 0 });
+      st.className = 'ai-status';
+      st.textContent = `接続OK（${cfg.model} / 応答: ${r.slice(0, 16)}）`;
+    } catch (err) {
+      st.className = 'ai-status err';
+      st.textContent = err.message || String(err);
+    }
+  });
+
+  // ---- Feature #8: AI Receipt / Statement Auto-Input ----
+  let aiRcptImg = null;
+  function resetAiRcptPhoto() {
+    aiRcptImg = null;
+    const prev = document.getElementById('aiRcptPrev');
+    prev.style.display = 'none';
+    prev.src = '';
+    document.getElementById('aiRcptPhotoDel').style.display = 'none';
+    document.getElementById('aiRcptFile').value = '';
+  }
+
+  document.getElementById('aiReceiptBtn').addEventListener('click', () => {
+    resetAiRcptPhoto();
+    document.getElementById('aiRcptText').value = '';
+    document.getElementById('aiRcptWithAdv').checked = false;
+    document.getElementById('aiRcptStatus').style.display = 'none';
+    document.getElementById('aiRcptResults').innerHTML = '';
+    document.getElementById('aiRcptSaveBtn').style.display = 'none';
+    document.getElementById('aiReceiptDialog').showModal();
+  });
+
+  document.getElementById('aiRcptPhotoDel').addEventListener('click', resetAiRcptPhoto);
+  document.getElementById('aiRcptFile').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      aiRcptImg = await resizeImageToBase64(f, 1280);
+      const prev = document.getElementById('aiRcptPrev');
+      prev.src = aiRcptImg.previewUrl;
+      prev.style.display = '';
+      document.getElementById('aiRcptPhotoDel').style.display = '';
+    } catch (err) {
+      showToast(err.message || '画像を読み込めませんでした');
+    }
+  });
+
+  document.getElementById('aiRcptRunBtn').addEventListener('click', async () => {
+    const txt = document.getElementById('aiRcptText').value.trim();
+    if (!aiRcptImg && !txt) {
+      const st = document.getElementById('aiRcptStatus');
+      st.style.display = '';
+      st.className = 'ai-status err';
+      st.textContent = '写真を選ぶか、明細テキストを入力してください。';
+      return;
+    }
+    const st = document.getElementById('aiRcptStatus');
+    const runBtn = document.getElementById('aiRcptRunBtn');
+    const resWrap = document.getElementById('aiRcptResults');
+    const saveBtn = document.getElementById('aiRcptSaveBtn');
+    st.style.display = '';
+    st.className = 'ai-status loading';
+    st.textContent = '✨ レシート・明細を解析しています...';
+    resWrap.innerHTML = '';
+    saveBtn.style.display = 'none';
+    runBtn.disabled = true;
+
+    try {
+      const catNames = DEFAULT_CATEGORIES.map(c => c.name).join(' / ');
+      const prompt = [
+        `あなたは日本の家計簿入力アシスタントです。画像またはテキストから家計簿の記録を抽出してください。`,
+        `今日の日付は ${todayStr()} です。日付が読み取れない場合は今日の日付を使ってください。`,
+        `【使用できる費目（必ずこの中から選択）】${catNames}`,
+        `【ルール】`,
+        `・1枚のスーパー等のレシートでも、食品と日用品が明確に分かれる場合は「食費」と「雑費」に分けてもOK（分けるのが難しければ合計1件でOK）。`,
+        `・クレカ明細や複数行メモの場合は、1取引ずつ items に並べる。`,
+        `・返金やキャッシュバック等のマイナスは amount を負の整数にする。`,
+        `・memo は店名や簡潔な内容（例: ラムー、コスモス、電気代）。`,
+        txt ? `【入力テキスト】\n${txt}` : '',
+        `【出力JSON形式】`,
+        `{"items":[{"date":"YYYY-MM-DD","category":"食費","amount":1280,"memo":"店名・内容"}]}`
+      ].filter(Boolean).join('\n');
+
+      const raw = await callGemini({
+        prompt,
+        imageBase64: aiRcptImg ? aiRcptImg.base64 : null,
+        imageMime: aiRcptImg ? aiRcptImg.mime : null,
+        jsonMode: true,
+        maxOutputTokens: 2500,
+        temperature: 0.2
+      });
+      const data = parseAiJson(raw);
+      const items = (data && Array.isArray(data.items)) ? data.items : [];
+      if (!items.length) throw new Error('取引を読み取れませんでした。写真やテキストを見直してください。');
+
+      st.style.display = 'none';
+      const catOpts = DEFAULT_CATEGORIES.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      resWrap.innerHTML = items.map((it, i) => {
+        const d = normalizeDate(it.date);
+        const cat = normalizeCategory(it.category);
+        const amt = Math.round(Number(it.amount) || 0);
+        const memo = String(it.memo || '').trim();
+        return `
+          <div class="ai-rcpt-item" data-rcpt-idx="${i}">
+            <div class="ai-rcpt-top">
+              <input type="checkbox" checked style="width:18px;height:18px;accent-color:var(--accent);">
+              <input type="date" class="input" data-rf="date" value="${escapeHtml(d)}">
+              <select class="input" data-rf="category">${catOpts}</select>
+            </div>
+            <div class="ai-rcpt-bot">
+              <input type="number" class="input" data-rf="amount" value="${amt}" inputmode="numeric" style="text-align:right;">
+              <input type="text" class="input" data-rf="memo" value="${escapeHtml(memo)}" placeholder="メモ">
+            </div>
+          </div>`;
+      }).join('');
+      resWrap.querySelectorAll('.ai-rcpt-item').forEach((el, i) => {
+        el.querySelector('[data-rf="category"]').value = normalizeCategory(items[i].category);
+      });
+      saveBtn.style.display = '';
+      saveBtn.textContent = `選択分を登録（${items.length}件）`;
+    } catch (err) {
+      st.style.display = '';
+      st.className = 'ai-status err';
+      st.textContent = err.message || String(err);
+    } finally {
+      runBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('aiRcptSaveBtn').addEventListener('click', async () => {
+    const withAdv = document.getElementById('aiRcptWithAdv').checked;
+    const rows = Array.from(document.querySelectorAll('#aiRcptResults .ai-rcpt-item'));
+    const selected = [];
+    for (const r of rows) {
+      if (!r.querySelector('input[type="checkbox"]').checked) continue;
+      const amt = Number(r.querySelector('[data-rf="amount"]').value) || 0;
+      if (!amt) continue;
+      selected.push({
+        date: r.querySelector('[data-rf="date"]').value || todayStr(),
+        category: r.querySelector('[data-rf="category"]').value,
+        amount: amt,
+        memo: r.querySelector('[data-rf="memo"]').value.trim()
+      });
+    }
+    if (!selected.length) return showToast('登録する項目がありません');
+    document.getElementById('aiReceiptDialog').close();
+    for (const s of selected) {
+      const meta = getCategoryMeta(s.category);
+      await addEntry({
+        id: genId(),
+        date: s.date,
+        category: s.category,
+        amount: s.amount,
+        memo: s.memo,
+        createdAt: new Date().toISOString()
+      }, withAdv && meta.kind !== 'income');
+    }
+    showToast(`${selected.length}件を登録しました`);
+  });
+
+  // ---- Feature #9: AI Monthly & Annual Budget Review ----
+  async function runAiReview(mode) {
+    const dlg = document.getElementById('aiReviewDialog');
+    const titleEl = document.getElementById('aiReviewTitle');
+    const stEl = document.getElementById('aiReviewStatus');
+    const bodyEl = document.getElementById('aiReviewBody');
+    const copyBtn = document.getElementById('aiReviewCopyBtn');
+
+    titleEl.textContent = mode === 'month'
+      ? `✨ ${state.dashYear}年${state.dashMonth}月のAIふりかえり`
+      : `✨ ${state.annualYear}年のAI年間ふりかえり`;
+    stEl.style.display = '';
+    stEl.className = 'ai-status loading';
+    stEl.textContent = '✨ 家計データを分析しています...';
+    bodyEl.textContent = '';
+    copyBtn.style.display = 'none';
+    dlg.showModal();
+
+    try {
+      let prompt = '';
+      if (mode === 'month') {
+        const y = state.dashYear, m = state.dashMonth;
+        const curList = getMonthEntries(y, m);
+        if (!curList.length) throw new Error(`${y}年${m}月の記録がまだありません。`);
+        const prevDate = new Date(y, m - 2, 1);
+        const prevList = getMonthEntries(prevDate.getFullYear(), prevDate.getMonth() + 1);
+        const sumByCat = list => {
+          const map = {};
+          list.forEach(e => { const c = normalizeCategory(e.category); map[c] = (map[c] || 0) + (Number(e.amount) || 0); });
+          return map;
+        };
+        const curMap = sumByCat(curList), prevMap = sumByCat(prevList);
+        const memoMap = {};
+        curList.forEach(e => {
+          const meta = getCategoryMeta(e.category);
+          if (meta.group === 'variable' && e.memo) {
+            memoMap[e.memo] = (memoMap[e.memo] || 0) + (Number(e.amount) || 0);
+          }
+        });
+        const topMemos = Object.entries(memoMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
+        const summary = DEFAULT_CATEGORIES.map(c => ({
+          name: c.name, group: c.group, budget: getBudget(c.name),
+          actual: curMap[c.name] || 0, prevMonth: prevMap[c.name] || 0
+        }));
+        prompt = [
+          `あなたは親しみやすい家計アドバイザーです。以下の${y}年${m}月の家計簿データを分析し、日本語で簡潔・具体的にふりかえりを作成してください。`,
+          `構成は「1. 良かった点」「2. 注意・見直しポイント」「3. 今月残り・来月に向けたアクション（2〜3個）」の3つに分け、マークダウン記号(###や**)は使わずスマホで読みやすく書いてください。`,
+          `【データ(JSON)】`,
+          JSON.stringify({ year: y, month: m, today: todayStr(), categories: summary, topVariableMemos: topMemos })
+        ].join('\n');
+      } else {
+        const y = state.annualYear;
+        const yList = state.entries.filter(e => String(e.date).startsWith(`${y}-`));
+        if (!yList.length) throw new Error(`${y}年の記録がまだありません。`);
+        const monthly = Array.from({ length: 12 }, (_, i) => ({ m: i + 1, inc: 0, exp: 0, sav: 0, 食費: 0, 雑費: 0, 交通費: 0, 水道光熱費: 0 }));
+        yList.forEach(e => {
+          const idx = Number(e.date.slice(5, 7)) - 1;
+          if (idx < 0 || idx > 11) return;
+          const c = normalizeCategory(e.category);
+          const amt = Number(e.amount) || 0;
+          const meta = getCategoryMeta(c);
+          if (meta.kind === 'income') monthly[idx].inc += amt;
+          else if (meta.kind === 'saving') monthly[idx].sav += amt;
+          else monthly[idx].exp += amt;
+          if (c in monthly[idx]) monthly[idx][c] += amt;
+        });
+        const budgets = Object.fromEntries(['食費', '雑費', '交通費', '水道光熱費'].map(c => [c, getBudget(c)]));
+        prompt = [
+          `あなたは親しみやすい家計アドバイザーです。以下の${y}年の年間家計簿データを分析し、日本語で簡潔・具体的に年間ふりかえりと来年の予算見直し案を作成してください。`,
+          `構成は「1. 年間の総評（貯蓄率・収支傾向）」「2. 変動費の傾向と予算とのズレ」「3. 来年の現実的な予算調整案」の3つに分け、マークダウン記号(###や**)は使わずスマホで読みやすく書いてください。`,
+          `【データ(JSON)】`,
+          JSON.stringify({ year: y, variableBudgets: budgets, monthly: monthly.filter(x => x.inc || x.exp || x.sav) })
+        ].join('\n');
+      }
+
+      const ans = await callGemini({ prompt, maxOutputTokens: 2000, temperature: 0.45 });
+      stEl.style.display = 'none';
+      bodyEl.textContent = ans;
+      copyBtn.style.display = '';
+    } catch (err) {
+      stEl.style.display = '';
+      stEl.className = 'ai-status err';
+      stEl.textContent = err.message || String(err);
+    }
+  }
+
+  document.getElementById('aiMonthReviewBtn').addEventListener('click', () => runAiReview('month'));
+  document.getElementById('aiAnnualReviewBtn').addEventListener('click', () => runAiReview('annual'));
+  document.getElementById('aiReviewCopyBtn').addEventListener('click', () => {
+    const t = document.getElementById('aiReviewBody').textContent;
+    if (!t) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(() => showToast('コピーしました'), () => showToast('コピーできませんでした'));
+    }
+  });
+
+  // ---- Feature v5: Asset Snapshots & Line Chart ----
+  const DEFAULT_ASSET_ACCOUNTS = [
+    { name: 'ソニー銀行（貯金）', kind: 'cash' },
+    { name: 'ゆうちょ（子ども貯金）', kind: 'cash' },
+    { name: '住信SBI', kind: 'cash' },
+    { name: '伊予銀行', kind: 'cash' },
+    { name: 'つみたてNISA（楽天）', kind: 'invest' },
+    { name: 'つみたてNISA（松井）', kind: 'invest' }
+  ];
+
+  function calcAssetTotals(items) {
+    let cashTotal = 0, investTotal = 0;
+    (items || []).forEach(it => {
+      const a = Number(it.amount) || 0;
+      if (it.kind === 'invest') investTotal += a;
+      else cashTotal += a;
+    });
+    return { cashTotal, investTotal, total: cashTotal + investTotal };
+  }
+
+  function toAssetCloudPayload(snap) {
+    const t = calcAssetTotals(snap.items);
+    return {
+      date: snap.date || todayStr(),
+      itemsJson: JSON.stringify(snap.items || []),
+      cashTotal: t.cashTotal,
+      investTotal: t.investTotal,
+      total: t.total,
+      memo: snap.memo || '',
+      createdAt: snap.createdAt || new Date().toISOString(),
+      updatedAt: snap.updatedAt || new Date().toISOString()
+    };
+  }
+
+  function fromAssetCloudDoc(raw) {
+    let items = [];
+    try {
+      if (raw.itemsJson) items = JSON.parse(raw.itemsJson);
+    } catch (_) {}
+    if (!Array.isArray(items)) items = [];
+    const t = calcAssetTotals(items);
+    return {
+      id: raw.id,
+      date: raw.date || todayStr(),
+      items,
+      cashTotal: Number(raw.cashTotal) || t.cashTotal,
+      investTotal: Number(raw.investTotal) || t.investTotal,
+      total: Number(raw.total) || t.total,
+      memo: raw.memo || '',
+      createdAt: raw.createdAt || '',
+      updatedAt: raw.updatedAt || ''
+    };
+  }
+
+  function getSortedSnapshotsAsc() {
+    return state.assetSnapshots
+      .slice()
+      .sort((a, b) => (a.date + (a.createdAt || '')).localeCompare(b.date + (b.createdAt || '')));
+  }
+
+  function getMetricVal(snap, metric) {
+    if (metric === 'cash') return Number(snap.cashTotal) || 0;
+    if (metric === 'invest') return Number(snap.investTotal) || 0;
+    return Number(snap.total) || 0;
+  }
+
+  function fmtShortDate(d) {
+    const s = String(d || '');
+    if (s.length >= 10) return `${s.slice(2, 4)}/${Number(s.slice(5, 7))}`;
+    return s;
+  }
+
+  function fmtDiffYen(diff) {
+    if (diff > 0) return `+${fmtYen(diff)}`;
+    if (diff < 0) return fmtYen(diff);
+    return '±¥0';
+  }
+
+  function renderAssets() {
+    const allAsc = getSortedSnapshotsAsc();
+    const latest = allAsc.length ? allAsc[allAsc.length - 1] : null;
+    const prevLatest = allAsc.length >= 2 ? allAsc[allAsc.length - 2] : null;
+
+    // Hero card
+    const tot = latest ? (Number(latest.total) || 0) : 0;
+    const cash = latest ? (Number(latest.cashTotal) || 0) : 0;
+    const inv = latest ? (Number(latest.investTotal) || 0) : 0;
+    document.getElementById('assetTotalVal').textContent = latest ? fmtYen(tot) : '未記録';
+    document.getElementById('assetCashVal').textContent = fmtYen(cash);
+    document.getElementById('assetInvestVal').textContent = fmtYen(inv);
+
+    const cashPct = tot > 0 ? Math.round((cash / tot) * 100) : 50;
+    const invPct = tot > 0 ? (100 - cashPct) : 50;
+    document.getElementById('assetCashBar').style.width = `${tot > 0 ? cashPct : 0}%`;
+    document.getElementById('assetInvestBar').style.width = `${tot > 0 ? invPct : 0}%`;
+    document.getElementById('assetCashPct').textContent = tot > 0 ? `(${cashPct}%)` : '';
+    document.getElementById('assetInvestPct').textContent = tot > 0 ? `(${invPct}%)` : '';
+
+    const diffRow = document.getElementById('assetDiffRow');
+    if (!latest) {
+      diffRow.innerHTML = '<span style="color:var(--text-muted);font-weight:600;">「＋ 残高を記録」から最初の資産額を登録しましょう</span>';
+    } else if (prevLatest) {
+      const diff = tot - (Number(prevLatest.total) || 0);
+      const cls = diff > 0 ? 'pos' : (diff < 0 ? 'neg' : '');
+      diffRow.innerHTML = `
+        <span class="asset-diff-pill ${cls}">前回比 ${fmtDiffYen(diff)}</span>
+        <span style="color:var(--text-muted);font-weight:600;">最終更新 ${escapeHtml(latest.date.replace(/-/g, '/'))}</span>`;
+    } else {
+      diffRow.innerHTML = `<span style="color:var(--text-muted);font-weight:600;">最終更新 ${escapeHtml(latest.date.replace(/-/g, '/'))}</span>`;
+    }
+
+    // Metric & Period chips
+    document.querySelectorAll('#assetMetricSeg button').forEach(b => b.classList.toggle('active', b.dataset.ametric === state.assetMetric));
+    document.querySelectorAll('#assetPeriodSeg button').forEach(b => b.classList.toggle('active', b.dataset.aperiod === state.assetPeriod));
+
+    // Filter by period
+    let filtered = allAsc;
+    if (state.assetPeriod !== 'all' && allAsc.length) {
+      const refDate = new Date();
+      const monthsBack = state.assetPeriod === '6m' ? 6 : 12;
+      refDate.setMonth(refDate.getMonth() - monthsBack);
+      const cutoff = `${refDate.getFullYear()}-${String(refDate.getMonth() + 1).padStart(2, '0')}-${String(refDate.getDate()).padStart(2, '0')}`;
+      filtered = allAsc.filter(s => s.date >= cutoff);
+      if (!filtered.length) filtered = allAsc.slice(-1);
+    }
+
+    const focusEl = document.getElementById('assetChartFocus');
+    const chartEl = document.getElementById('assetChart');
+
+    if (!filtered.length) {
+      focusEl.innerHTML = '<span class="chart-focus-sub">資産残高を記録すると推移グラフが表示されます</span>';
+      chartEl.innerHTML = '<div class="empty-state" style="padding:20px 8px;">まだ記録がありません</div>';
+    } else {
+      // Determine focus point (default = latest in filtered)
+      let fIdx = filtered.findIndex(s => s.id === state.assetFocusId);
+      if (fIdx < 0) fIdx = filtered.length - 1;
+      const fSnap = filtered[fIdx];
+      state.assetFocusId = fSnap.id;
+
+      const metric = state.assetMetric;
+      const metricLabel = metric === 'cash' ? '預金・現金' : (metric === 'invest' ? '投資' : '総資産');
+      const fVal = getMetricVal(fSnap, metric);
+
+      // Previous record in ALL chronological order for accurate 前回比
+      const globalIdx = allAsc.findIndex(s => s.id === fSnap.id);
+      const prevGlobal = globalIdx > 0 ? allAsc[globalIdx - 1] : null;
+      let diffHtml = '';
+      if (prevGlobal) {
+        const d = fVal - getMetricVal(prevGlobal, metric);
+        const cls = d > 0 ? 'ok' : (d < 0 ? 'over' : '');
+        diffHtml = `<span class="chart-focus-sub ${cls}">前回比 ${fmtDiffYen(d)}</span>`;
+      } else {
+        diffHtml = `<span class="chart-focus-sub">最初の記録</span>`;
+      }
+
+      focusEl.innerHTML = `
+        <span class="chart-focus-main">${escapeHtml(fSnap.date.replace(/-/g, '/'))} ${metricLabel}：${fmtYen(fVal)}</span>
+        ${diffHtml}`;
+
+      // Build SVG line chart
+      const svgW = 360, svgH = 182, padL = 46, padR = 14, padT = 14, padB = 26;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+      const vals = filtered.map(s => getMetricVal(s, metric));
+      let minV = Math.min(...vals);
+      let maxV = Math.max(...vals);
+      if (minV === maxV) {
+        minV = Math.max(0, minV - Math.max(100000, Math.round(minV * 0.15)));
+        maxV = maxV + Math.max(100000, Math.round(maxV * 0.15));
+      } else {
+        const span = maxV - minV;
+        minV = Math.max(0, minV - span * 0.15);
+        maxV = maxV + span * 0.12;
+      }
+      const step = maxV - minV > 500000 ? 100000 : (maxV - minV > 100000 ? 50000 : 10000);
+      minV = Math.floor(minV / step) * step;
+      maxV = Math.ceil(maxV / step) * step;
+      if (maxV <= minV) maxV = minV + 100000;
+
+      const lineColor = metric === 'cash' ? 'var(--income)' : (metric === 'invest' ? 'var(--saving)' : 'var(--accent)');
+      const pts = filtered.map((s, i) => {
+        const x = filtered.length === 1 ? padL + plotW / 2 : padL + (i / (filtered.length - 1)) * plotW;
+        const y = padT + plotH * (1 - (vals[i] - minV) / (maxV - minV));
+        return { x, y, snap: s, val: vals[i] };
+      });
+
+      let svg = '';
+      // Horizontal gridlines (0%, 50%, 100%)
+      for (const ratio of [0, 0.5, 1]) {
+        const y = padT + plotH * (1 - ratio);
+        const v = Math.round(minV + (maxV - minV) * ratio);
+        svg += `<line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+        svg += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9" fill="var(--text-muted)">${fmtMan(v)}</text>`;
+      }
+
+      // Area fill + Polyline
+      if (pts.length >= 2) {
+        const linePts = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const areaPts = `${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ${linePts} ${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)}`;
+        svg += `<polygon points="${areaPts}" fill="${lineColor}" opacity="0.12"/>`;
+        svg += `<polyline points="${linePts}" fill="none" stroke="${lineColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+
+      // X-axis date labels (max 5 evenly spaced)
+      const labelIdxSet = new Set();
+      if (pts.length <= 5) {
+        pts.forEach((_, i) => labelIdxSet.add(i));
+      } else {
+        for (let k = 0; k < 5; k++) {
+          labelIdxSet.add(Math.round((k / 4) * (pts.length - 1)));
+        }
+      }
+
+      // Interactive points
+      pts.forEach((p, i) => {
+        const isF = i === fIdx;
+        svg += `<g data-asset-pt="${escapeHtml(p.snap.id)}" style="cursor:pointer;">`;
+        if (isF) {
+          svg += `<line x1="${p.x.toFixed(1)}" y1="${padT}" x2="${p.x.toFixed(1)}" y2="${padT + plotH}" stroke="${lineColor}" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>`;
+        }
+        svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" fill="transparent"/>`;
+        svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isF ? 5.5 : 3.5}" fill="${isF ? lineColor : 'var(--surface)'}" stroke="${lineColor}" stroke-width="2.2"/>`;
+        if (labelIdxSet.has(i)) {
+          svg += `<text x="${p.x.toFixed(1)}" y="${svgH - 7}" text-anchor="middle" font-size="9.5" font-weight="${isF ? '800' : '600'}" fill="${isF ? lineColor : 'var(--text-muted)'}">${escapeHtml(fmtShortDate(p.snap.date))}</text>`;
+        }
+        svg += `</g>`;
+      });
+
+      chartEl.innerHTML = `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="display:block;height:auto;">${svg}</svg>`;
+    }
+
+    // Latest account breakdown
+    const accEl = document.getElementById('assetAccList');
+    if (!latest || !(latest.items && latest.items.length)) {
+      accEl.innerHTML = '<div class="empty-state" style="padding:14px 8px;">口座残高の記録はまだありません</div>';
+    } else {
+      const prevMap = {};
+      if (prevLatest && Array.isArray(prevLatest.items)) {
+        prevLatest.items.forEach(it => { prevMap[it.name] = Number(it.amount) || 0; });
+      }
+      accEl.innerHTML = latest.items.map(it => {
+        const amt = Number(it.amount) || 0;
+        let dHtml = '';
+        if (prevLatest && Object.prototype.hasOwnProperty.call(prevMap, it.name)) {
+          const d = amt - prevMap[it.name];
+          const cls = d > 0 ? 'pos' : (d < 0 ? 'neg' : '');
+          dHtml = `<div class="asset-acc-diff ${cls}">前回比 ${fmtDiffYen(d)}</div>`;
+        }
+        const kLbl = it.kind === 'invest' ? '投資' : '預金';
+        const kCls = it.kind === 'invest' ? 'invest' : 'cash';
+        return `
+          <div class="asset-acc-row">
+            <div class="asset-acc-left">
+              <span class="badge ${kCls}">${kLbl}</span>
+              <span class="asset-acc-name">${escapeHtml(it.name)}</span>
+            </div>
+            <div class="asset-acc-right">
+              <div class="asset-acc-amt">${fmtYen(amt)}</div>
+              ${dHtml}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // Snapshot history (newest first)
+    const histEl = document.getElementById('assetSnapList');
+    if (!allAsc.length) {
+      histEl.innerHTML = '<div class="empty-state" style="padding:14px 8px;">履歴はまだありません</div>';
+    } else {
+      const desc = allAsc.slice().reverse();
+      histEl.innerHTML = desc.map((s, idx) => {
+        const prev = desc[idx + 1] || null;
+        const diff = prev ? (Number(s.total) || 0) - (Number(prev.total) || 0) : null;
+        const diffTxt = diff !== null ? `前回比 ${fmtDiffYen(diff)}` : '初回';
+        const sub = [s.memo || '', `預金 ${fmtYen(s.cashTotal)} / 投資 ${fmtYen(s.investTotal)}`].filter(Boolean).join(' ・ ');
+        return `
+          <button type="button" class="history-item" data-asset-edit="${escapeHtml(s.id)}">
+            <div class="history-left">
+              <div class="history-top">
+                <span>${escapeHtml(s.date.replace(/-/g, '/'))}</span>
+                <span class="badge">${escapeHtml(diffTxt)}</span>
+              </div>
+              <div class="history-sub">${escapeHtml(sub)}</div>
+            </div>
+            <div class="history-amt">${fmtYen(s.total)}</div>
+          </button>`;
+      }).join('');
+    }
+  }
+
+  function buildAssetRowHtml(item) {
+    const kind = item.kind === 'invest' ? 'invest' : 'cash';
+    return `
+      <div class="asset-edit-row">
+        <input type="text" class="input" data-af="name" value="${escapeHtml(item.name || '')}" placeholder="口座・項目名">
+        <select class="input" data-af="kind">
+          <option value="cash"${kind === 'cash' ? ' selected' : ''}>預金</option>
+          <option value="invest"${kind === 'invest' ? ' selected' : ''}>投資</option>
+        </select>
+        <input type="number" class="input" data-af="amount" value="${Number(item.amount) || 0}" placeholder="金額" inputmode="numeric" style="text-align:right;">
+        <button type="button" class="icon-btn" data-af-del="1" aria-label="削除" style="width:30px;height:30px;font-size:12px;">✕</button>
+      </div>`;
+  }
+
+  function updateAssetModalTotal() {
+    let cash = 0, inv = 0;
+    document.querySelectorAll('#assetItemRows .asset-edit-row').forEach(r => {
+      const k = r.querySelector('[data-af="kind"]').value;
+      const a = Number(r.querySelector('[data-af="amount"]').value) || 0;
+      if (k === 'invest') inv += a;
+      else cash += a;
+    });
+    document.getElementById('assetModalSplit').textContent = `預金 ${fmtYen(cash)} / 投資 ${fmtYen(inv)}`;
+    document.getElementById('assetModalTotal').textContent = `合計 ${fmtYen(cash + inv)}`;
+  }
+
+  function openAssetDialog(editId = null) {
+    const snap = editId ? state.assetSnapshots.find(s => s.id === editId) : null;
+    document.getElementById('assetEditId').value = snap ? snap.id : '';
+    document.getElementById('assetDialogTitle').textContent = snap ? '資産記録を編集' : '資産残高を記録';
+    document.getElementById('assetDate').value = snap ? snap.date : todayStr();
+    document.getElementById('assetMemo').value = snap ? (snap.memo || '') : '';
+    document.getElementById('assetDeleteBtn').style.display = snap ? '' : 'none';
+
+    let seedItems = [];
+    if (snap && Array.isArray(snap.items) && snap.items.length) {
+      seedItems = snap.items;
+    } else {
+      const allAsc = getSortedSnapshotsAsc();
+      const prev = allAsc.length ? allAsc[allAsc.length - 1] : null;
+      if (prev && Array.isArray(prev.items) && prev.items.length) {
+        seedItems = prev.items.map(it => ({ ...it }));
+      } else {
+        seedItems = DEFAULT_ASSET_ACCOUNTS.map(a => ({ name: a.name, kind: a.kind, amount: 0 }));
+      }
+    }
+
+    document.getElementById('assetItemRows').innerHTML = seedItems.map(buildAssetRowHtml).join('');
+    updateAssetModalTotal();
+    document.getElementById('assetDialog').showModal();
+  }
+
+  document.getElementById('addAssetSnapBtn').addEventListener('click', () => openAssetDialog(null));
+  document.getElementById('assetAddRowBtn').addEventListener('click', () => {
+    const wrap = document.getElementById('assetItemRows');
+    wrap.insertAdjacentHTML('beforeend', buildAssetRowHtml({ name: '', kind: 'cash', amount: 0 }));
+    updateAssetModalTotal();
+  });
+  document.getElementById('assetItemRows').addEventListener('click', e => {
+    const del = e.target.closest('[data-af-del]');
+    if (!del) return;
+    del.closest('.asset-edit-row').remove();
+    updateAssetModalTotal();
+  });
+  document.getElementById('assetItemRows').addEventListener('input', updateAssetModalTotal);
+  document.getElementById('assetItemRows').addEventListener('change', updateAssetModalTotal);
+
+  document.getElementById('assetSaveBtn').addEventListener('click', async () => {
+    const editId = document.getElementById('assetEditId').value;
+    const date = document.getElementById('assetDate').value || todayStr();
+    const memo = document.getElementById('assetMemo').value.trim();
+    const items = Array.from(document.querySelectorAll('#assetItemRows .asset-edit-row')).map(r => ({
+      name: r.querySelector('[data-af="name"]').value.trim(),
+      kind: r.querySelector('[data-af="kind"]').value === 'invest' ? 'invest' : 'cash',
+      amount: Math.round(Number(r.querySelector('[data-af="amount"]').value) || 0)
+    })).filter(it => it.name);
+
+    if (!items.length) return showToast('口座を1件以上入力してください');
+    const totals = calcAssetTotals(items);
+    const nowIso = new Date().toISOString();
+    let target;
+
+    if (editId) {
+      const idx = state.assetSnapshots.findIndex(s => s.id === editId);
+      if (idx >= 0) {
+        target = {
+          ...state.assetSnapshots[idx],
+          date, memo, items,
+          cashTotal: totals.cashTotal,
+          investTotal: totals.investTotal,
+          total: totals.total,
+          updatedAt: nowIso
+        };
+        state.assetSnapshots[idx] = target;
+      }
+    }
+    if (!target) {
+      target = {
+        id: genId(),
+        date, memo, items,
+        cashTotal: totals.cashTotal,
+        investTotal: totals.investTotal,
+        total: totals.total,
+        createdAt: nowIso,
+        updatedAt: nowIso
+      };
+      state.assetSnapshots.push(target);
+    }
+
+    state.assetFocusId = target.id;
+    saveLS(STORAGE_KEYS.assets, state.assetSnapshots);
+    markPending('assetSnapshots', 'upsert', target.id);
+    document.getElementById('assetDialog').close();
+    renderAssets();
+    showToast(editId ? '資産記録を更新しました' : '資産残高を記録しました');
+
+    if (state.fb) {
+      fbPutDoc('assetSnapshots', target.id, toAssetCloudPayload(target))
+        .then(() => { clearPending('assetSnapshots', 'upsert', target.id); refreshPendingSyncPill(); })
+        .catch(() => refreshPendingSyncPill());
+    }
+  });
+
+  document.getElementById('assetDeleteBtn').addEventListener('click', () => {
+    const id = document.getElementById('assetEditId').value;
+    if (!id) return;
+    document.getElementById('assetDialog').close();
+    openConfirm('削除確認', 'この資産記録を削除しますか？', async () => {
+      state.assetSnapshots = state.assetSnapshots.filter(s => s.id !== id);
+      if (state.assetFocusId === id) state.assetFocusId = null;
+      saveLS(STORAGE_KEYS.assets, state.assetSnapshots);
+      markPending('assetSnapshots', 'del', id);
+      renderAssets();
+      showToast('削除しました');
+      if (state.fb) {
+        fbDeleteDoc('assetSnapshots', id)
+          .then(() => { clearPending('assetSnapshots', 'del', id); refreshPendingSyncPill(); })
+          .catch(() => refreshPendingSyncPill());
+      }
+    });
+  });
+
+  document.getElementById('assetMetricSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-ametric]');
+    if (!b) return;
+    state.assetMetric = b.dataset.ametric;
+    renderAssets();
+  });
+
+  document.getElementById('assetPeriodSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-aperiod]');
+    if (!b) return;
+    state.assetPeriod = b.dataset.aperiod;
+    renderAssets();
+  });
+
+  document.getElementById('assetChart').addEventListener('click', e => {
+    const g = e.target.closest('[data-asset-pt]');
+    if (!g) return;
+    state.assetFocusId = g.dataset.assetPt;
+    renderAssets();
+  });
+
+  document.getElementById('assetSnapList').addEventListener('click', e => {
+    const b = e.target.closest('[data-asset-edit]');
+    if (!b) return;
+    openAssetDialog(b.dataset.assetEdit);
+  });
 
   init();
 })();
