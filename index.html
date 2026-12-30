@@ -1660,7 +1660,7 @@ main {
 .piggy-bubble::after {
   content: "";
   position: absolute;
-  right: 22px;
+  right: clamp(20px, var(--tail-right, 23px), calc(100% - 28px));
   bottom: -7px;
   width: 11px;
   height: 11px;
@@ -1668,6 +1668,7 @@ main {
   border-right: 1.5px solid var(--border);
   border-bottom: 1.5px solid var(--border);
   transform: rotate(45deg);
+  transition: right var(--tail-dur, 700ms) linear;
 }
 
 .piggy-close-btn {
@@ -2820,26 +2821,32 @@ main {
     else setSyncUI('cloud', '同期済');
   }
 
+  async function runBatch(items, concurrency, worker) {
+    for (let i = 0; i < items.length; i += concurrency) {
+      await Promise.all(items.slice(i, i + concurrency).map(worker));
+    }
+  }
+
   async function flushPendingToCloud() {
     if (!state.fb) return;
-    for (const col of ['entries', 'advances', 'assetSnapshots']) {
+    for (const col of ['assetSnapshots', 'advances', 'entries']) {
       const list = col === 'entries' ? state.entries : (col === 'advances' ? state.advances : state.assetSnapshots);
       const dels = state.pending[col].del.slice();
-      for (const id of dels) {
+      await runBatch(dels, 10, async (id) => {
         try {
           await fbDeleteDoc(col, id);
           clearPending(col, 'del', id);
         } catch (e) {}
-      }
+      });
       const ups = state.pending[col].upsert.slice();
-      for (const id of ups) {
+      await runBatch(ups, 10, async (id) => {
         const doc = list.find(x => x.id === id);
-        if (!doc) { clearPending(col, 'upsert', id); continue; }
+        if (!doc) { clearPending(col, 'upsert', id); return; }
         try {
           await fbPutDoc(col, id, col === 'assetSnapshots' ? toAssetCloudPayload(doc) : doc);
           clearPending(col, 'upsert', id);
         } catch (e) {}
-      }
+      });
     }
     if (state.pending.master) {
       try {
@@ -2922,14 +2929,19 @@ main {
       setSyncUI('local', 'ローカル');
       return;
     }
+    if (state.isBulkUploading) {
+      if (!silent) showToast('クラウド反映中です。完了まで少しお待ちください');
+      return;
+    }
     setSyncUI('syncing', '同期中');
     try {
       await fbEnsureToken();
       await flushPendingToCloud();
+      let assetsFetchFailed = false;
       const [rawEntries, rawAdvances, rawAssets, masterDoc] = await Promise.all([
         fbListCollection('entries'),
         fbListCollection('advances'),
-        fbListCollection('assetSnapshots').catch(() => []),
+        fbListCollection('assetSnapshots').catch(() => { assetsFetchFailed = true; return null; }),
         fbGetDoc('settings', 'master')
       ]);
       if (masterDoc) {
@@ -3020,10 +3032,12 @@ main {
         return Array.from(map.values());
       };
 
-      const processedAssets = (rawAssets || []).map(fromAssetCloudDoc);
       state.entries = mergeCol(processedEntries, state.entries, state.pending.entries);
       state.advances = mergeCol(processedAdvances, state.advances, state.pending.advances);
-      state.assetSnapshots = mergeCol(processedAssets, state.assetSnapshots, state.pending.assetSnapshots);
+      if (!assetsFetchFailed && Array.isArray(rawAssets)) {
+        const processedAssets = rawAssets.map(fromAssetCloudDoc);
+        state.assetSnapshots = mergeCol(processedAssets, state.assetSnapshots, state.pending.assetSnapshots);
+      }
       saveLS(STORAGE_KEYS.entries, state.entries);
       saveLS(STORAGE_KEYS.advances, state.advances);
       saveLS(STORAGE_KEYS.assets, state.assetSnapshots);
@@ -4285,27 +4299,60 @@ main {
         renderCurrentTab();
         if (state.fb) {
           openConfirm('クラウドへ反映', 'バックアップを復元しました。復元したデータをFirebaseクラウドへも反映しますか？', async () => {
-            setSyncUI('syncing', '反映中');
+            state.isBulkUploading = true;
+            // Mark all restored docs pending upfront so sync can never wipe them
+            for (const snap of state.assetSnapshots) markPending('assetSnapshots', 'upsert', snap.id);
+            for (const adv of state.advances) markPending('advances', 'upsert', adv.id);
+            for (const item of state.entries) markPending('entries', 'upsert', item.id);
+            markPending('master');
+            const totalCount = state.assetSnapshots.length + state.advances.length + state.entries.length + 1;
+            let doneCount = 0;
+            let failCount = 0;
+            const updateProg = () => setSyncUI('syncing', `反映中 ${doneCount}/${totalCount}`);
+            updateProg();
             try {
-              for (const item of state.entries) {
-                markPending('entries', 'upsert', item.id);
-                await fbPutDoc('entries', item.id, item);
-                clearPending('entries', 'upsert', item.id);
-              }
-              for (const adv of state.advances) {
-                markPending('advances', 'upsert', adv.id);
-                await fbPutDoc('advances', adv.id, adv);
-                clearPending('advances', 'upsert', adv.id);
-              }
-              for (const snap of state.assetSnapshots) {
-                markPending('assetSnapshots', 'upsert', snap.id);
-                await fbPutDoc('assetSnapshots', snap.id, toAssetCloudPayload(snap));
-                clearPending('assetSnapshots', 'upsert', snap.id);
-              }
-              await syncMasterToCloud();
+              await fbEnsureToken();
+              // 1. Asset snapshots & master FIRST
+              await runBatch(state.assetSnapshots, 5, async (snap) => {
+                try {
+                  await fbPutDoc('assetSnapshots', snap.id, toAssetCloudPayload(snap));
+                  clearPending('assetSnapshots', 'upsert', snap.id);
+                } catch (_) { failCount++; }
+                doneCount++;
+                updateProg();
+              });
+              try {
+                await syncMasterToCloud();
+              } catch (_) { failCount++; }
+              doneCount++;
+              updateProg();
+              // 2. Advances in parallel batches
+              await runBatch(state.advances, 15, async (adv) => {
+                try {
+                  await fbPutDoc('advances', adv.id, adv);
+                  clearPending('advances', 'upsert', adv.id);
+                } catch (_) { failCount++; }
+                doneCount++;
+                if (doneCount % 10 === 0 || doneCount === totalCount) updateProg();
+              });
+              // 3. Entries in parallel batches
+              await runBatch(state.entries, 15, async (item) => {
+                try {
+                  await fbPutDoc('entries', item.id, item);
+                  clearPending('entries', 'upsert', item.id);
+                } catch (_) { failCount++; }
+                doneCount++;
+                if (doneCount % 25 === 0 || doneCount === totalCount) updateProg();
+              });
+              state.isBulkUploading = false;
               refreshPendingSyncPill();
-              showToast('クラウドへ反映しました');
+              if (failCount === 0) {
+                showToast('クラウドへすべて反映しました');
+              } else {
+                showToast(`一部（${failCount}件）未同期が残りました。上のピルをタップして再同期できます`);
+              }
             } catch (err) {
+              state.isBulkUploading = false;
               refreshPendingSyncPill();
               showToast('一部クラウド反映に失敗しました（未同期あり）');
             }
@@ -5590,6 +5637,11 @@ main {
       btn.classList.add('walking');
       stage.style.transitionDuration = durMs + 'ms';
       stage.style.transform = `translateX(${nextX}px)`;
+      const bubbleEl = document.getElementById('piggyBubble');
+      if (bubbleEl) {
+        bubbleEl.style.setProperty('--tail-dur', durMs + 'ms');
+        bubbleEl.style.setProperty('--tail-right', (23 - nextX) + 'px');
+      }
       piggyWalk.x = nextX;
 
       piggyWalk.stopTimer = setTimeout(() => {
