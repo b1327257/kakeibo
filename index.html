@@ -2476,7 +2476,8 @@ main {
     fb: 'kakeibo_v3_firebase',
     pending: 'kakeibo_v3_pending',
     ai: 'kakeibo_v3_ai_config',
-    assets: 'kakeibo_v3_asset_snapshots'
+    assets: 'kakeibo_v3_asset_snapshots',
+    syncCursor: 'kakeibo_v3_sync_cursor'
   };
 
   const DEFAULT_CATEGORIES = [
@@ -2903,6 +2904,8 @@ main {
     const token = await fbEnsureToken();
     const payload = { ...obj };
     delete payload.id;
+    if (!payload.updatedAt) payload.updatedAt = new Date().toISOString();
+    payload.deleted = false;
     const res = await fetch(`${fbBaseUrl()}/${colName}/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       headers: {
@@ -2911,20 +2914,57 @@ main {
       },
       body: JSON.stringify(toFirestoreFields(payload))
     });
-    if (!res.ok) throw new Error('保存エラー');
+    if (!res.ok) throw new Error(`保存エラー(${res.status})`);
   }
 
   async function fbDeleteDoc(colName, id) {
     if (!state.fb) return;
     const token = await fbEnsureToken();
+    // Soft delete so delta sync on other devices can detect deletions
+    const payload = { deleted: true, updatedAt: new Date().toISOString() };
     const res = await fetch(`${fbBaseUrl()}/${colName}/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` }
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(toFirestoreFields(payload))
     });
-    if (!res.ok) throw new Error('削除エラー');
+    if (!res.ok) throw new Error(`削除エラー(${res.status})`);
   }
 
-  async function syncAllFromCloud(silent = false) {
+  async function fbQueryUpdatedSince(colName, sinceIso) {
+    const token = await fbEnsureToken();
+    const res = await fetch(`${fbBaseUrl()}:runQuery`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: colName }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'updatedAt' },
+              op: 'GREATER_THAN',
+              value: { stringValue: sinceIso }
+            }
+          }
+        }
+      })
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      const msg = (Array.isArray(errData) ? errData[0]?.error?.message : errData?.error?.message) || '差分読込失敗';
+      throw new Error(`読込失敗(${res.status}): ${msg}`);
+    }
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return [];
+    return rows.filter(r => r && r.document).map(r => fromFirestoreDoc(r.document));
+  }
+
+  async function syncAllFromCloud(silent = false, forceFull = false) {
     if (!state.fb) {
       setSyncUI('local', 'ローカル');
       return;
@@ -2937,11 +2977,18 @@ main {
     try {
       await fbEnsureToken();
       await flushPendingToCloud();
+      const cursor = loadLS(STORAGE_KEYS.syncCursor, null);
+      const useDelta = !forceFull
+        && cursor
+        && cursor.projectId === state.fb.projectId
+        && typeof cursor.lastSyncIso === 'string'
+        && (state.entries.length > 0 || state.assetSnapshots.length > 0);
+      const syncStartMs = Date.now();
       let assetsFetchFailed = false;
       const [rawEntries, rawAdvances, rawAssets, masterDoc] = await Promise.all([
-        fbListCollection('entries'),
-        fbListCollection('advances'),
-        fbListCollection('assetSnapshots').catch(() => { assetsFetchFailed = true; return null; }),
+        useDelta ? fbQueryUpdatedSince('entries', cursor.lastSyncIso) : fbListCollection('entries'),
+        useDelta ? fbQueryUpdatedSince('advances', cursor.lastSyncIso) : fbListCollection('advances'),
+        (useDelta ? fbQueryUpdatedSince('assetSnapshots', cursor.lastSyncIso) : fbListCollection('assetSnapshots')).catch(() => { assetsFetchFailed = true; return null; }),
         fbGetDoc('settings', 'master')
       ]);
       if (masterDoc) {
@@ -2962,6 +3009,10 @@ main {
 
       const processedEntries = [];
       for (const raw of rawEntries) {
+        if (raw.deleted === true) {
+          processedEntries.push({ id: raw.id, deleted: true });
+          continue;
+        }
         if (raw.rawText) {
           const parsed = parseVoicePayload(raw);
           const cleanEntry = {
@@ -2970,7 +3021,8 @@ main {
             category: parsed.category,
             amount: parsed.amount,
             memo: parsed.memo || '',
-            createdAt: parsed.createdAt || new Date().toISOString()
+            createdAt: parsed.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString()
           };
           processedEntries.push(cleanEntry);
           fbPutDoc('entries', cleanEntry.id, cleanEntry).catch(() => {});
@@ -2983,7 +3035,8 @@ main {
                 type: 'advance',
                 amount: cleanEntry.amount,
                 memo: cleanEntry.memo || cleanEntry.category,
-                createdAt: cleanEntry.createdAt
+                createdAt: cleanEntry.createdAt,
+                updatedAt: cleanEntry.updatedAt
               };
               rawAdvances.push(advDoc);
               fbPutDoc('advances', advDoc.id, advDoc).catch(() => {});
@@ -3005,6 +3058,7 @@ main {
       }
 
       const processedAdvances = rawAdvances.map(a => {
+        if (a.deleted === true) return { id: a.id, deleted: true };
         const obj = {
           id: a.id,
           date: a.date || todayStr(),
@@ -3018,11 +3072,12 @@ main {
         return obj;
       });
 
-      // Safe merge: keep any still-pending local upserts and honor pending deletes
+      // Full merge (initial / forceFull) vs Delta merge (subsequent syncs)
       const mergeCol = (cloudList, localList, pend) => {
         const delSet = new Set(pend.del);
         const map = new Map();
         for (const item of cloudList) {
+          if (item.deleted) continue;
           if (!delSet.has(item.id)) map.set(item.id, item);
         }
         for (const id of pend.upsert) {
@@ -3032,19 +3087,48 @@ main {
         return Array.from(map.values());
       };
 
-      state.entries = mergeCol(processedEntries, state.entries, state.pending.entries);
-      state.advances = mergeCol(processedAdvances, state.advances, state.pending.advances);
+      const mergeDelta = (deltaList, localList, pend) => {
+        const delSet = new Set(pend.del);
+        const upSet = new Set(pend.upsert);
+        const map = new Map();
+        for (const item of localList) {
+          if (!delSet.has(item.id)) map.set(item.id, item);
+        }
+        for (const item of deltaList) {
+          if (item.deleted) {
+            if (!upSet.has(item.id)) map.delete(item.id);
+          } else if (!delSet.has(item.id)) {
+            map.set(item.id, item);
+          }
+        }
+        return Array.from(map.values());
+      };
+
+      const merger = useDelta ? mergeDelta : mergeCol;
+      state.entries = merger(processedEntries, state.entries, state.pending.entries);
+      state.advances = merger(processedAdvances, state.advances, state.pending.advances);
       if (!assetsFetchFailed && Array.isArray(rawAssets)) {
-        const processedAssets = rawAssets.map(fromAssetCloudDoc);
-        state.assetSnapshots = mergeCol(processedAssets, state.assetSnapshots, state.pending.assetSnapshots);
+        const processedAssets = rawAssets.map(r => (r.deleted === true ? { id: r.id, deleted: true } : fromAssetCloudDoc(r)));
+        state.assetSnapshots = merger(processedAssets, state.assetSnapshots, state.pending.assetSnapshots);
       }
       saveLS(STORAGE_KEYS.entries, state.entries);
       saveLS(STORAGE_KEYS.advances, state.advances);
       saveLS(STORAGE_KEYS.assets, state.assetSnapshots);
+      saveLS(STORAGE_KEYS.syncCursor, {
+        projectId: state.fb.projectId,
+        lastSyncIso: new Date(syncStartMs - 60000).toISOString()
+      });
       state.lastSyncAt = Date.now();
       refreshPendingSyncPill();
       renderCurrentTab();
-      if (!silent) showToast('同期しました');
+      if (!silent) {
+        if (useDelta) {
+          const deltaCnt = processedEntries.length + processedAdvances.length + (Array.isArray(rawAssets) ? rawAssets.length : 0);
+          showToast(`差分同期しました（更新 ${deltaCnt}件）`);
+        } else {
+          showToast('同期しました（全件取得）');
+        }
+      }
     } catch (e) {
       setSyncUI('error', '同期失敗');
       showToast(e && e.message ? e.message : 'クラウド同期に失敗しました');
@@ -4205,13 +4289,14 @@ main {
       state.auth = { idToken: null, refreshToken: null, expiresAt: 0 };
       saveLS(STORAGE_KEYS.fb, state.fb);
       document.getElementById('settingsDialog').close();
-      await syncAllFromCloud(false);
+      await syncAllFromCloud(false, true);
     });
 
     document.getElementById('fbDisconnectBtn').addEventListener('click', () => {
       state.fb = null;
       state.auth = { idToken: null, refreshToken: null, expiresAt: 0 };
       removeLS(STORAGE_KEYS.fb);
+      removeLS(STORAGE_KEYS.syncCursor);
       setSyncUI('local', 'ローカル');
       document.getElementById('fbProjectId').value = '';
       document.getElementById('fbApiKey').value = '';
@@ -4262,7 +4347,7 @@ main {
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.fb && Date.now() - state.lastSyncAt > 5000) {
+      if (document.visibilityState === 'visible' && state.fb && Date.now() - state.lastSyncAt > 60000) {
         syncAllFromCloud(true);
       }
     });
@@ -4347,6 +4432,10 @@ main {
               state.isBulkUploading = false;
               refreshPendingSyncPill();
               if (failCount === 0) {
+                saveLS(STORAGE_KEYS.syncCursor, {
+                  projectId: state.fb.projectId,
+                  lastSyncIso: new Date(Date.now() - 60000).toISOString()
+                });
                 showToast('クラウドへすべて反映しました');
               } else {
                 showToast(`一部（${failCount}件）未同期が残りました。上のピルをタップして再同期できます`);
