@@ -6040,7 +6040,7 @@ body.input-tab-active {
     return tips[idx];
   }
 
-  async function updatePiggyForTab(forceDifferentAngle = false) {
+  function updatePiggyForTab(forceDifferentAngle = false) {
     const widget = document.getElementById('piggyWidget');
     if (!widget) return;
 
@@ -6056,66 +6056,11 @@ body.input-tab-active {
       piggyState.collapsed = false;
     }
 
-    const periodKey = getPiggyPeriodKey(tab);
-    const cacheKey = `${tab}:${periodKey}:v${piggyDataVersion}`;
-    const hasKey = !!(loadAiCfg().apiKey);
-    const isOnline = navigator.onLine !== false;
-
-    // Use cached AI/local comment on normal tab switch if data hasn't changed
-    if (!forceDifferentAngle && piggyState.cache[cacheKey]) {
-      const cached = piggyState.cache[cacheKey];
-      piggyState.lastComment[tab] = cached.comment;
-      showPiggyMessage(cached.comment, cached.mood, cached.source);
-      return;
-    }
-
-    const payload = buildPiggyAiPayload(tab);
-
-    // Offline, no API key, or no data -> local JS calculation immediately
-    if (!hasKey || !isOnline || !payload) {
-      const localTip = pickLocalPiggyTip(tab, forceDifferentAngle);
-      const entry = { comment: localTip.comment, mood: localTip.mood, source: 'local' };
-      piggyState.cache[cacheKey] = entry;
-      piggyState.lastComment[tab] = entry.comment;
-      showPiggyMessage(entry.comment, entry.mood, 'local');
-      return;
-    }
-
-    // Online + API key configured -> background Gemini analysis
-    const reqId = ++piggyState.reqId;
-    const prevComment = forceDifferentAngle ? (piggyState.lastComment[tab] || '') : '';
-    showPiggyMessage(forceDifferentAngle ? '別の角度から見よるけんね…' : 'データを見よるよ…', 'thinking', 'ai');
-
-    try {
-      const prompt = [
-        'あなたは家計簿アプリに住む貯金箱のぶたキャラ「とん助」です。敬語は使わず、愛媛のほっこりしたゆるい伊予弁（「〜やね！」「〜けん」「〜しようや」など自然な口調）で話します。',
-        '以下の家計・資産データを分析し、ユーザーが思わず「おっ」と思う具体的な数字を1つ以上交えた短いひとことを作ってください。挨拶や自己紹介は不要です。',
-        '条件: 1〜2文、合計55文字以内。絵文字は使っても1個まで。マークダウン禁止。',
-        prevComment ? `重要: 前回のひとこと「${prevComment}」とは違う項目・別の角度からコメントしてください。` : '',
-        '必ず次のJSON形式のみで返答してください: {"comment":"ひとこと","mood":"normalまたはhappyまたはsurprised"}',
-        '【データ】',
-        JSON.stringify(payload)
-      ].filter(Boolean).join('\n');
-
-      const raw = await callGemini({ prompt, jsonMode: true, maxOutputTokens: 220, temperature: forceDifferentAngle ? 0.85 : 0.55 });
-      if (reqId !== piggyState.reqId || state.tab !== tab) return;
-
-      const parsed = parseAiJson(raw);
-      const comment = String(parsed && parsed.comment || '').trim();
-      const mood = ['normal', 'happy', 'surprised'].includes(parsed && parsed.mood) ? parsed.mood : 'normal';
-      if (!comment) throw new Error('empty');
-
-      const entry = { comment, mood, source: 'ai' };
-      piggyState.cache[cacheKey] = entry;
-      piggyState.lastComment[tab] = comment;
-      showPiggyMessage(comment, mood, 'ai');
-    } catch (err) {
-      if (reqId !== piggyState.reqId || state.tab !== tab) return;
-      // Graceful fallback to local JS tip on any API/network error
-      const localTip = pickLocalPiggyTip(tab, forceDifferentAngle);
-      piggyState.lastComment[tab] = localTip.comment;
-      showPiggyMessage(localTip.comment, localTip.mood, 'local');
-    }
+    // Always use instant local JS tips for bubble (0 Gemini API calls);
+    // Gemini API is only used when the user explicitly taps 「詳しく見る」.
+    const localTip = pickLocalPiggyTip(tab, forceDifferentAngle);
+    piggyState.lastComment[tab] = localTip.comment;
+    showPiggyMessage(localTip.comment, localTip.mood, 'local');
   }
 
   document.getElementById('piggyBtn').addEventListener('click', () => {
