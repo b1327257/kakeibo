@@ -1512,7 +1512,7 @@ dialog::backdrop {
 }
 
 
-/* Compact mobile first-screen fit for Input tab & header receipt button */
+/* Full-viewport balanced fit for Input tab & header receipt button */
 .app-header {
   padding: 9px 14px;
 }
@@ -1526,93 +1526,141 @@ main {
   padding: 10px 12px 16px;
 }
 
+.app-shell.input-tab-active {
+  height: 100dvh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom));
+  overflow: hidden;
+}
+
+.app-shell.input-tab-active main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 10px;
+  overflow-y: auto;
+}
+
+#view-input.active {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 #view-input .seg {
-  margin-bottom: 8px;
-}
-
-#view-input .seg-btn {
-  padding: 7px 6px;
-}
-
-#view-input .card {
-  padding: 11px 12px;
+  flex-shrink: 0;
   margin-bottom: 10px;
 }
 
+#view-input .seg-btn {
+  padding: 8px 6px;
+}
+
+#view-input .card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  margin-bottom: 0;
+}
+
 #view-input .amount-display-wrap {
-  padding: 5px 10px;
-  margin-bottom: 8px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  margin-bottom: 10px;
 }
 
 #view-input .amount-input {
-  font-size: 27px;
+  font-size: 30px;
+}
+
+#view-input #expenseFields,
+#view-input #advanceFields {
+  flex-shrink: 0;
 }
 
 #view-input .cat-grid {
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: 7px;
+  margin-bottom: 10px;
 }
 
 #view-input .cat-btn {
-  padding: 8px 6px;
-  font-size: 13.5px;
+  padding: 9px 6px;
+  font-size: 14px;
 }
 
 #view-input .field-row {
-  gap: 6px;
-  margin-bottom: 8px;
+  flex-shrink: 0;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 #view-input .input {
-  height: 38px;
-  font-size: 13.5px;
+  height: 40px;
+  font-size: 14px;
 }
 
 #view-input input[type="date"].input {
-  line-height: 36px;
+  line-height: 38px;
 }
 
 #view-input .toggle-row {
-  padding: 6px 10px;
-  margin-bottom: 8px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  margin-bottom: 10px;
 }
 
 #view-input .toggle-label {
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 #view-input .keypad {
-  gap: 5px;
-  margin-bottom: 8px;
+  flex: 1;
+  min-height: 176px;
+  max-height: 300px;
+  grid-template-rows: repeat(4, minmax(40px, 1fr));
+  gap: 7px;
+  margin-top: auto;
+  margin-bottom: 10px;
 }
 
 #view-input .key-btn {
-  padding: 8px 0;
-  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 20px;
 }
 
 #view-input #submitBtn {
-  padding: 10px 16px;
+  flex-shrink: 0;
+  padding: 13px 16px;
+  font-size: 15.5px;
 }
 
 @media (max-height: 730px) {
   .app-header { padding: 7px 12px; }
-  main { padding: 7px 10px 14px; }
+  .app-shell.input-tab-active main { padding: 7px 10px 8px; }
   #view-input .seg { margin-bottom: 6px; }
   #view-input .seg-btn { padding: 6px 4px; font-size: 12.5px; }
   #view-input .card { padding: 9px 10px; }
-  #view-input .amount-display-wrap { padding: 4px 10px; margin-bottom: 6px; }
-  #view-input .amount-input { font-size: 24px; }
+  #view-input .amount-display-wrap { padding: 5px 10px; margin-bottom: 6px; }
+  #view-input .amount-input { font-size: 25px; }
   #view-input .yen-sign { font-size: 19px; }
   #view-input .cat-grid { gap: 5px; margin-bottom: 6px; }
-  #view-input .cat-btn { padding: 6px 6px; font-size: 13px; }
+  #view-input .cat-btn { padding: 7px 6px; font-size: 13px; }
   #view-input .field-row { margin-bottom: 6px; }
-  #view-input .input { height: 34px; font-size: 13px; }
-  #view-input input[type="date"].input { line-height: 32px; }
+  #view-input .input { height: 35px; font-size: 13px; }
+  #view-input input[type="date"].input { line-height: 33px; }
   #view-input .toggle-row { padding: 5px 10px; margin-bottom: 6px; }
-  #view-input .keypad { gap: 4px; margin-bottom: 6px; }
-  #view-input .key-btn { padding: 6px 0; font-size: 17px; }
-  #view-input #submitBtn { padding: 9px 14px; font-size: 14px; }
+  #view-input .keypad { min-height: 152px; grid-template-rows: repeat(4, minmax(34px, 1fr)); gap: 5px; margin-bottom: 7px; }
+  #view-input .key-btn { font-size: 18px; }
+  #view-input #submitBtn { padding: 10px 14px; font-size: 14.5px; }
 }
 
 /* Extra bottom clearance on piggy-enabled tabs so last card isn't covered */
@@ -1837,7 +1885,7 @@ main {
 </style>
 </head>
 <body>
-<div class="app-shell">
+<div class="app-shell input-tab-active">
   <header class="app-header">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true" style="overflow:hidden;padding:0;">
@@ -3630,6 +3678,8 @@ main {
 
   function switchTab(tab) {
     state.tab = tab;
+    const shell = document.querySelector('.app-shell');
+    if (shell) shell.classList.toggle('input-tab-active', tab === 'input');
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     renderCurrentTab();
