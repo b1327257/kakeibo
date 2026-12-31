@@ -1653,6 +1653,13 @@ main {
   animation: piggyBubblePop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+.piggy-bubble.fading {
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  pointer-events: none;
+}
+
 .piggy-bubble.collapsed {
   display: none;
 }
@@ -1919,10 +1926,6 @@ main {
         <button type="button" id="submitBtn" class="btn-primary">登録</button>
       </div>
 
-      <div class="card" id="recentCard">
-        <div class="card-title">直近の記録</div>
-        <div id="recentList" class="history-list"></div>
-      </div>
     </section>
 
     <!-- 2. 今月タブ -->
@@ -3218,63 +3221,12 @@ main {
     ).join('');
   }
 
-  function renderRecentList() {
-    const el = document.getElementById('recentList');
-    if (!el) return;
-    if (state.inputMode === 'expense') {
-      const items = state.entries
-        .slice()
-        .sort((a, b) => (b.createdAt || b.date).localeCompare(a.createdAt || a.date))
-        .slice(0, 3);
-      if (items.length === 0) {
-        el.innerHTML = '<div class="empty-state" style="padding:14px 8px;">まだ記録がありません</div>';
-        return;
-      }
-      el.innerHTML = items.map(e => {
-        const meta = getCategoryMeta(e.category);
-        const colorClass = meta.kind === 'income' ? 'income' : (meta.kind === 'saving' ? 'saving' : '');
-        return `
-          <button type="button" class="history-item" data-edit-kind="entries" data-edit-id="${escapeHtml(e.id)}">
-            <div class="history-left">
-              <div class="history-top">
-                <span>${escapeHtml(e.date.slice(5).replace('-', '/'))}</span>
-                <span class="badge">${escapeHtml(e.category)}</span>
-              </div>
-              <div class="history-sub">${escapeHtml(e.memo || '—')}</div>
-            </div>
-            <div class="history-amt ${colorClass}">${fmtYen(e.amount)}</div>
-          </button>`;
-      }).join('');
-    } else {
-      const items = state.advances
-        .slice()
-        .sort((a, b) => (b.createdAt || b.date).localeCompare(a.createdAt || a.date))
-        .slice(0, 3);
-      if (items.length === 0) {
-        el.innerHTML = '<div class="empty-state" style="padding:14px 8px;">まだ立て替え記録がありません</div>';
-        return;
-      }
-      el.innerHTML = items.map(a => `
-        <button type="button" class="history-item" data-edit-kind="advances" data-edit-id="${escapeHtml(a.id)}">
-          <div class="history-left">
-            <div class="history-top">
-              <span>${escapeHtml(a.date.slice(5).replace('-', '/'))}</span>
-              <span class="badge ${a.type === 'advance' ? 'adv' : 'rep'}">${a.type === 'advance' ? '立て替えた' : '返した'}</span>
-            </div>
-            <div class="history-sub">${escapeHtml(a.memo || '—')}</div>
-          </div>
-          <div class="history-amt">${a.type === 'advance' ? '+' : '-'}${fmtYen(a.amount)}</div>
-        </button>`).join('');
-    }
-  }
-
   function renderInputTab() {
     const isExp = state.inputMode === 'expense';
     document.getElementById('expenseFields').style.display = isExp ? '' : 'none';
     document.getElementById('advanceFields').style.display = isExp ? 'none' : '';
     document.getElementById('withAdvanceRow').style.display = isExp && state.catGroup !== 'income' ? '' : 'none';
     renderCatButtons();
-    renderRecentList();
   }
 
   // Rendering: Dashboard tab
@@ -4122,12 +4074,6 @@ main {
     });
 
     document.getElementById('historyList').addEventListener('click', e => {
-      const btn = e.target.closest('.history-item');
-      if (!btn) return;
-      openEditDialog(btn.dataset.editKind, btn.dataset.editId);
-    });
-
-    document.getElementById('recentList').addEventListener('click', e => {
       const btn = e.target.closest('.history-item');
       if (!btn) return;
       openEditDialog(btn.dataset.editKind, btn.dataset.editId);
@@ -5681,12 +5627,38 @@ main {
     setTimeout(() => btn.classList.remove('squish'), 440);
   }
 
+  let piggyHideTimer = null;
+  let piggyCollapseTimer = null;
+
+  function clearPiggyAutoHide() {
+    clearTimeout(piggyHideTimer);
+    clearTimeout(piggyCollapseTimer);
+    piggyHideTimer = null;
+    piggyCollapseTimer = null;
+    const bubble = document.getElementById('piggyBubble');
+    if (bubble) bubble.classList.remove('fading');
+  }
+
+  function schedulePiggyAutoHide(delayMs = 2800) {
+    clearPiggyAutoHide();
+    piggyHideTimer = setTimeout(() => {
+      const bubble = document.getElementById('piggyBubble');
+      if (!bubble || bubble.classList.contains('collapsed')) return;
+      bubble.classList.add('fading');
+      piggyCollapseTimer = setTimeout(() => {
+        bubble.classList.add('collapsed');
+        bubble.classList.remove('fading');
+      }, 280);
+    }, delayMs);
+  }
+
   function showPiggyMessage(text, mood, source) {
     const bubble = document.getElementById('piggyBubble');
     const textEl = document.getElementById('piggyText');
     const metaRow = document.getElementById('piggyMetaRow');
     if (!bubble || !textEl) return;
 
+    clearPiggyAutoHide();
     textEl.textContent = text;
     textEl.classList.toggle('thinking', mood === 'thinking');
     if (metaRow) {
@@ -5696,10 +5668,13 @@ main {
     setPiggyMood(mood);
 
     if (!piggyState.collapsed) {
-      bubble.classList.remove('collapsed');
+      bubble.classList.remove('collapsed', 'fading');
       bubble.style.animation = 'none';
       void bubble.offsetWidth;
       bubble.style.animation = '';
+      if (mood !== 'thinking') {
+        schedulePiggyAutoHide(2800);
+      }
     }
   }
 
@@ -6009,6 +5984,7 @@ main {
 
     const tab = state.tab;
     if (!PIGGY_TABS.has(tab)) {
+      clearPiggyAutoHide();
       widget.classList.remove('visible');
       return;
     }
@@ -6091,12 +6067,16 @@ main {
   });
 
   document.getElementById('piggyCloseBtn').addEventListener('click', () => {
+    clearPiggyAutoHide();
     piggyState.collapsed = true;
     const bubble = document.getElementById('piggyBubble');
     if (bubble) bubble.classList.add('collapsed');
   });
 
   document.getElementById('piggyDetailBtn').addEventListener('click', () => {
+    clearPiggyAutoHide();
+    const bubble = document.getElementById('piggyBubble');
+    if (bubble) bubble.classList.add('collapsed');
     const mode = state.tab === 'dashboard' ? 'month' : state.tab;
     if (mode === 'month' || mode === 'annual' || mode === 'assets') {
       runAiReview(mode);
